@@ -1,0 +1,306 @@
+/* ============================================================
+   Vista: ficha de una especie (galería, datos, audio, vídeo, mapa).
+   ============================================================ */
+(function (G) {
+  "use strict";
+
+  const { $, $$, esc, app } = G.core.dom;
+  const { asset, thumb } = G.core.utils;
+  const esp = G.domain.especies;
+  const geo = G.domain.geografia;
+  const { chipAtributo, player, mapa, lightbox } = G.components;
+
+  const CATEGORIAS_CHIP = ["Endemismo", "Actividad", "Abundancia", "Habitat", "Dieta"];
+
+  function controlesOffline(sp) {
+    const ti = G.core.i18n.t;
+    return `<section class="offline-save panel">
+      <div class="offline-save-heading">
+        <div><h2>${esc(ti("offlineSpeciesTitle"))}</h2><p>${esc(ti("offlineSpeciesHint"))}</p>
+          <p>${esc(ti("offlineReplaceHint"))}</p></div>
+        <button type="button" class="btn-mini" id="offline-toggle">${esc(ti("offlineManage"))}</button>
+      </div>
+      <div id="offline-options" hidden>
+        <fieldset class="offline-options">
+          <legend>${esc(ti("offlineChooseMedia"))}</legend>
+          <label><input type="checkbox" name="offline-media" value="fotos" checked> ${esc(ti("offlineFotos"))} (${sp.fotos.length})</label>
+          <label><input type="checkbox" name="offline-media" value="audio"> ${esc(ti("offlineAudio"))} (${sp.sonidos.length})</label>
+          <label><input type="checkbox" name="offline-media" value="video"> ${esc(ti("offlineVideo"))} (${sp.videos.length})</label>
+        </fieldset>
+        <div class="offline-actions">
+          <button type="button" class="btn-mini" id="offline-estimate">${esc(ti("offlineEstimate"))}</button>
+          <button type="button" class="btn prim" id="offline-save" disabled>${esc(ti("offlineSave"))}</button>
+          <button type="button" class="btn-mini" id="offline-remove" hidden>${esc(ti("offlineRemove"))}</button>
+        </div>
+        <p id="offline-estimate-result" class="offline-status" role="status" aria-live="polite"></p>
+        <p id="offline-operation-status" class="offline-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>`;
+  }
+
+  function conectarOffline(sp) {
+    const ti = G.core.i18n.t;
+    const toggle = $("#offline-toggle");
+    const panel = $("#offline-options");
+    const estimateButton = $("#offline-estimate");
+    const saveButton = $("#offline-save");
+    const removeButton = $("#offline-remove");
+    const estimateOutput = $("#offline-estimate-result");
+    const operationOutput = $("#offline-operation-status");
+    const selectors = $$('input[name="offline-media"]');
+    let estimacion = null;
+    let guardando = false;
+
+    const mostrarError = (error, destino = operationOutput) => {
+      destino.textContent = error.message || ti("offlineOperationError");
+    };
+    const seleccion = () => Object.fromEntries(selectors.map(input => [input.value, input.checked]));
+    const seleccionActual = () => JSON.stringify(seleccion());
+    const bytesTexto = bytes => {
+      if (!bytes) return "0 B";
+      const unidades = ["B", "KB", "MB", "GB"];
+      const indice = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), unidades.length - 1);
+      return `${(bytes / Math.pow(1024, indice)).toFixed(indice ? 1 : 0)} ${unidades[indice]}`;
+    };
+    const cargarEstado = async () => {
+      const resultado = await G.core.pwa.paquetesGuardados();
+      const paquete = resultado.paquetes.find(item => Number(item.id) === Number(sp.id));
+      removeButton.hidden = !paquete;
+      if (paquete) {
+        selectors.forEach(input => { input.checked = paquete.categorias.includes(input.value); });
+        estimacion = null;
+        saveButton.disabled = true;
+        estimateOutput.textContent = "";
+        operationOutput.textContent = `${ti("offlineSaved")}: ${paquete.archivos} · ${bytesTexto(paquete.bytes)}`;
+      } else {
+        operationOutput.textContent = ti("offlineNotSaved");
+      }
+    };
+
+    toggle.addEventListener("click", async () => {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) {
+        try {
+          await cargarEstado();
+        } catch (error) {
+          mostrarError(error);
+        }
+      }
+    });
+
+    selectors.forEach(input => input.addEventListener("change", () => {
+      estimacion = null;
+      saveButton.disabled = true;
+      estimateOutput.textContent = "";
+    }));
+
+    estimateButton.addEventListener("click", async () => {
+      const elegidos = Object.values(seleccion()).some(Boolean);
+      if (!elegidos) {
+        estimateOutput.textContent = ti("offlineSelectMedia");
+        return;
+      }
+      estimateButton.disabled = true;
+      saveButton.disabled = true;
+      estimateOutput.textContent = ti("offlineEstimating");
+      try {
+        const resultado = await G.core.pwa.estimarEspecie(sp, seleccion());
+        estimacion = { seleccion: seleccionActual(), bytes: resultado.estimacion.bytes };
+        const detalle = Object.keys(resultado.estimacion.bytes)
+          .filter(categoria => seleccion()[categoria])
+          .map(categoria => `${ti("offline" + categoria[0].toUpperCase() + categoria.slice(1))}: ${bytesTexto(resultado.estimacion.bytes[categoria])}`)
+          .join(" · ");
+        const desconocidos = Object.values(resultado.estimacion.desconocidos).reduce((total, cantidad) => total + cantidad, 0);
+        let espacio = "";
+        if (navigator.storage && navigator.storage.estimate) {
+          try {
+            const cuota = await navigator.storage.estimate();
+            if (Number.isFinite(cuota.quota) && Number.isFinite(cuota.usage)) {
+              const libre = Math.max(0, cuota.quota - cuota.usage);
+              espacio = ` ${ti("offlineAvailableSpace")}: ${bytesTexto(libre)}.`;
+              if (Object.values(estimacion.bytes).reduce((total, cantidad) => total + cantidad, 0) > libre) {
+                espacio += ` ${ti("offlineSpaceWarning")}`;
+              }
+            }
+          } catch (error) {
+            console.warn("No se pudo consultar la cuota de almacenamiento:", error);
+          }
+        }
+        estimateOutput.textContent = `${ti("offlineEstimateResult")}: ${detalle || "0 B"}.` +
+          (desconocidos ? ` ${ti("offlineUnknownSizes")}: ${desconocidos}.` : "") + espacio;
+        saveButton.disabled = false;
+      } catch (error) {
+        estimacion = null;
+        mostrarError(error, estimateOutput);
+      } finally {
+        estimateButton.disabled = false;
+      }
+    });
+
+    saveButton.addEventListener("click", async () => {
+      if (guardando || !estimacion || estimacion.seleccion !== seleccionActual()) return;
+      guardando = true;
+      saveButton.disabled = true;
+      estimateButton.disabled = true;
+      operationOutput.textContent = ti("offlineSaving");
+      try {
+        const resultado = await G.core.pwa.guardarEspecie(sp, seleccion(), progreso => {
+          operationOutput.textContent = `${ti("offlineSaving")}: ${progreso.completados}/${progreso.total}`;
+        });
+        operationOutput.textContent = `${ti("offlineSaved")}: ${resultado.archivos} · ${bytesTexto(resultado.bytes || Object.values(estimacion.bytes).reduce((total, cantidad) => total + cantidad, 0))}`;
+        removeButton.hidden = false;
+        estimacion = null;
+        saveButton.disabled = true;
+      } catch (error) {
+        mostrarError(error);
+        saveButton.disabled = false;
+      } finally {
+        guardando = false;
+        estimateButton.disabled = false;
+      }
+    });
+
+    removeButton.addEventListener("click", async () => {
+      removeButton.disabled = true;
+      try {
+        await G.core.pwa.quitarEspecie(sp.id);
+        removeButton.hidden = true;
+        operationOutput.textContent = ti("offlineRemoved");
+      } catch (error) {
+        mostrarError(error);
+      } finally {
+        removeButton.disabled = false;
+      }
+    });
+  }
+
+  function pintarFoto(i) {
+    const state = G.core.state;
+    const sp = state.especie;
+    const foto = sp.fotos[i];
+    const img = $("#foto-principal");
+    if (!img) return;
+
+    img.src = asset(foto.ruta);
+    img.alt = sp.nombre;
+    $$(".thumbs img").forEach((t, j) => t.classList.toggle("sel", j === i));
+    $("#creditos").innerHTML = [
+      foto.fecha && `📅 ${esc(foto.fecha)}`,
+      foto.autor && `✍ ${esc(foto.autor)}`,
+      foto.licencia && `© ${esc(foto.licencia)}`,
+    ].filter(Boolean).join(" · ");
+  }
+
+  function cambiarFotoDir(dir) {
+    const state = G.core.state;
+    if (!state.especie) return;
+    const n = state.especie.fotos.length;
+    state.fotoIdx = (state.fotoIdx + dir + n) % n;
+    pintarFoto(state.fotoIdx);
+  }
+
+  function abrirLightbox() {
+    const state = G.core.state;
+    if (!state.especie) return;
+    lightbox.abrir(state.especie, state.especie.fotos[state.fotoIdx]);
+  }
+
+  function vistaEspecie(id) {
+    const state = G.core.state;
+    const ti = G.core.i18n.t;
+    state.vista = "especie";
+
+    const sp = esp.porId(id);
+    if (!sp) {
+      document.title = `Guatiní — ${ti("speciesNotFound")}`;
+      app().innerHTML = `<p>${esc(ti("speciesNotFound"))}. <a href="#/">${esc(ti("backHome"))}</a></p>`;
+      return;
+    }
+    state.especie = sp;
+    state.fotoIdx = 0;
+    document.title = `Guatiní — ${sp.nombre}`;
+
+    const t = sp.taxonomia || {};
+    // Todos los enlaces abren el árbol en el orden que contiene a la especie
+    const bread = [t.orden, t.familia, t.genero]
+      .filter(Boolean)
+      .map(x => `<a href="#/taxonomia" data-abrir="${esc(t.orden || "")}">${esc(x)}</a>`)
+      .join(`<span class="sep">›</span>`);
+
+    const estado = esp.estadoDe(sp);
+    const chips = [estado && chipAtributo(estado, null, esp.colorEstado(estado))];
+    CATEGORIAS_CHIP.forEach(cat =>
+      (sp.atributos[cat] || []).forEach(a => chips.push(chipAtributo(a.nombre, a.icon)))
+    );
+
+    const puntos = geo.avistamientosDe(
+      sp,
+      estado ? esp.colorEstado(estado) : "#0f4281"
+    );
+
+    app().innerHTML = `
+      <a class="volver" href="#/aves">← ${esc(ti("allBirds"))}</a>
+      <h1>${esc(sp.nombre)} ${sp.cientifico ? `<span class="cientifico" style="font-size:1.1rem">(${esc(sp.cientifico)})</span>` : ""}</h1>
+      ${bread ? `<div class="taxo-bread">${bread} <span class="sep">›</span> <b>${esc(sp.nombre)}</b></div>` : ""}
+      ${controlesOffline(sp)}
+
+      <div class="detalle">
+        <div>
+          <div class="panel galeria revelar">
+            <div class="principal"><img id="foto-principal" src="${esc(asset(sp.fotos[0].ruta))}" alt="${esc(sp.nombre)}"></div>
+            ${sp.fotos.length > 1 ? `<div class="thumbs">${sp.fotos.map((f, i) =>
+              `<img src="${esc(thumb(f.ruta))}" data-fallback="${esc(asset(f.ruta))}" data-i="${i}" loading="lazy" alt="${esc(ti("photo"))} ${i + 1}">`).join("")}</div>` : ""}
+            <div class="creditos" id="creditos"></div>
+          </div>
+          ${sp.videos.map(v => `
+          <div class="panel video-item revelar" style="margin-top:1rem">
+            <h3 style="margin-top:0">🎬 ${esc(ti("video"))}</h3>
+            <video controls preload="metadata" poster="${esc(asset(v.ruta + ".jpg"))}">
+              <source src="${esc(asset(v.ruta))}" type="video/mp4">
+            </video>
+            <div class="creditos">${v.fecha ? "📅 " + esc(v.fecha) : ""} ${v.autor ? "· ✍ " + esc(v.autor) : ""} ${v.licencia ? "· © " + esc(v.licencia) : ""}</div>
+          </div>`).join("")}
+        </div>
+
+        <div>
+          ${chips.filter(Boolean).length ? `<div class="panel revelar" style="margin-bottom:1rem">
+            <h3 style="margin-top:0">${esc(ti("characteristics"))}</h3><div class="chips">${chips.filter(Boolean).join("")}</div></div>` : ""}
+
+          <div class="panel revelar" style="margin-bottom:1rem">
+            <h3 style="margin-top:0">📖 ${esc(ti("description"))}</h3>
+            <p style="white-space:pre-line">${esc(sp.descripcion)}</p>
+            ${sp.nidificacion ? `<h3>🪺 ${esc(ti("nesting"))}</h3><p style="white-space:pre-line">${esc(sp.nidificacion)}</p>` : ""}
+            ${sp.dimorfismo ? `<h3>♂♀ ${esc(ti("dimorphism"))}</h3><p style="white-space:pre-line">${esc(sp.dimorfismo)}</p>` : ""}
+          </div>
+
+          ${sp.sonidos.length ? `<div class="panel revelar" style="margin-bottom:1rem">
+            <h3 style="margin-top:0">🔊 ${esc(ti("songSounds"))}</h3>
+            ${sp.sonidos.map(s => `
+              ${player.html(s.ruta)}
+              <div class="creditos" style="margin-top:-.3rem;margin-bottom:.6rem">
+                ${s.fecha ? "📅 " + esc(s.fecha) : ""} ${s.autor ? "· ✍ " + esc(s.autor) : ""} ${s.licencia ? "· © " + esc(s.licencia) : ""}
+              </div>`).join("")}
+          </div>` : ""}
+
+          ${puntos.length ? `<div class="panel revelar">
+            <h3 style="margin-top:0">🗺 ${esc(ti("foundWhere"))}</h3>
+            ${mapa.html(puntos)}
+            <div class="creditos">${puntos.length} ${esc(ti("sightings"))} · ← → ${G.core.i18n.idiomaActual() === "en" ? "to browse photos" : "para navegar las fotos"}</div>
+          </div>` : ""}
+        </div>
+      </div>`;
+
+    pintarFoto(0);
+    conectarOffline(sp);
+    $$(".thumbs img").forEach(t =>
+      t.addEventListener("click", () => {
+        state.fotoIdx = Number(t.dataset.i);
+        pintarFoto(state.fotoIdx);
+      })
+    );
+    $("#foto-principal").addEventListener("click", abrirLightbox);
+  }
+
+  G.views.especie = vistaEspecie;
+  G.views.especieCambiarFoto = cambiarFotoDir;
+})(window.Guatini);
