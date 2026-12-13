@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guatiní — Aves de Cuba</title>
+  <meta name="description" content="Enciclopedia didáctica de las aves de Cuba: especies, taxonomía, sonidos, fotos, vídeos y minijuegos.">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0f4281">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon/app-192.png">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; worker-src 'self'; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file: blob:; media-src 'self' file: blob:; font-src 'self' file:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="Icon.ico">
+
+  <!-- Tema antes del primer render; archivo externo para permitir CSP estricta -->
+  <script src="js/core/theme-boot.js"></script>
+
+  <!-- Estilos por capas (en orden: base → layout → componentes → vistas) -->
+  <link rel="stylesheet" href="css/base/tokens.css">
+  <link rel="stylesheet" href="css/base/reset.css">
+  <link rel="stylesheet" href="css/base/tipografia.css">
+  <link rel="stylesheet" href="css/base/movimiento.css">
+  <link rel="stylesheet" href="css/layout/shell.css">
+  <link rel="stylesheet" href="css/layout/hero.css">
+  <link rel="stylesheet" href="css/components/buttons.css">
+  <link rel="stylesheet" href="css/components/cards.css">
+  <link rel="stylesheet" href="css/components/forms.css">
+  <link rel="stylesheet" href="css/components/player.css">
+  <link rel="stylesheet" href="css/components/mapa.css">
+  <link rel="stylesheet" href="css/components/media.css">
+  <link rel="stylesheet" href="css/components/games.css">
+  <link rel="stylesheet" href="css/components/feedback.css">
+  <link rel="stylesheet" href="css/views/especie.css">
+  <link rel="stylesheet" href="css/views/taxonomia.css">
+</head>
+<body>
+  <a class="skip-link" href="#app" data-i18n="skipToContent">Saltar al contenido principal</a>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <img class="brand-logo" src="ads/guatini_logo.png" alt="Logo Guatiní">
+      <span class="brand-name">Guatiní<small>Aves de Cuba</small></span>
+    </a>
+    <nav class="nav" id="nav">
+      <a href="#/" data-nav="inicio" data-i18n="navHome">Inicio</a>
+      <a href="#/aves" data-nav="aves" data-i18n="navBirds">Aves</a>
+      <a href="#/taxonomia" data-nav="taxonomia" data-i18n="navTaxonomy">Taxonomía</a>
+      <a href="#/mapa" data-nav="mapa" data-i18n="navMap">Mapa</a>
+      <a href="#/juegos" data-nav="juegos" data-i18n="navGames">Juegos</a>
+    </nav>
+    <button class="btn-icono" id="btn-ajustes" data-i18n-aria="openSettings" aria-label="Abrir ajustes" aria-expanded="false">⚙</button>
+  </header>
+
+  <aside class="panel-ajustes" id="panel-ajustes" role="dialog" aria-modal="false" aria-label="Ajustes" aria-hidden="true">
+    <div class="ajustes-cabecera">
+      <strong data-i18n="settings">Ajustes</strong>
+      <button class="btn-cerrar" id="btn-cerrar-ajustes" data-i18n-aria="closeSettings" aria-label="Cerrar ajustes">×</button>
+    </div>
+    <div class="ajuste-opcion">
+      <div><strong data-i18n="theme">Tema</strong><small data-i18n="themeHint">Elige la apariencia</small></div>
+      <div class="segmented" id="selector-tema" aria-label="Tema">
+        <button type="button" data-tema-opcion="claro" data-i18n="light">Claro</button>
+        <button type="button" data-tema-opcion="oscuro" data-i18n="dark">Oscuro</button>
+      </div>
+    </div>
+    <div class="ajuste-opcion">
+      <div><strong data-i18n="language">Idioma</strong><small data-i18n="languageHint">Elige el idioma de la interfaz</small></div>
+      <div class="segmented" id="selector-idoma" aria-label="Idioma">
+        <button type="button" data-idioma-opcion="es">ES</button>
+        <button type="button" data-idioma-opcion="en">EN</button>
+      </div>
+    </div>
+    <div class="ajuste-opcion">
+      <div>
+        <strong data-i18n="installApp">Instalar aplicación</strong>
+        <small id="install-status" aria-live="polite" data-i18n="installHint">Instálala o añádela a la pantalla de inicio desde el navegador.</small>
+      </div>
+      <button type="button" class="btn-mini" id="btn-instalar" data-i18n="installHowTo">Instalar</button>
+    </div>
+    <small id="offline-status" class="pwa-status" role="status" aria-live="polite"></small>
+  </aside>
+
+  <main id="app" tabindex="-1">
+    <noscript><p style="padding:2rem;text-align:center" data-i18n="jsRequired">Esta página necesita JavaScript.</p></noscript>
+  </main>
+
+  <button id="btn-arriba" data-i18n-aria="backUp" aria-label="Volver arriba">↑</button>
+  <div id="toasts" role="status" aria-live="polite"></div>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <img src="ads/guatini_logo.png" alt="" width="52" height="48">
+      <div>
+        <strong>Guatiní</strong> — <span data-i18n="footerDescription">Enciclopedia didáctica de las aves de Cuba.</span>
+        <br>Basada en <em>Guatini v1.0</em> (Proyecto Guatiní · CUJAE). <span data-i18n="footerCredits">Fotos, audios y vídeos:</span>
+        Nils Navarro Pacheco, Juan Carlos Sepúlveda Peña e Internet.
+      </div>
+    </div>
+  </footer>
+
+  <!--
+    Carga por capas (scripts clásicos, sin build):
+    1. datos → 2. core → 3. dominio → 4. componentes → 5. vistas → 6. juegos → 7. arranque
+    El orden importa: cada capa usa la anterior.
+  -->
+  <script src="js/data/guatini.data.js"></script>
+
+  <script src="js/core/namespace.js"></script>
+  <script src="js/core/dom.js"></script>
+  <script src="js/core/utils.js"></script>
+  <script src="js/core/storage.js"></script>
+  <script src="js/core/export.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/theme.js"></script>
+  <script src="js/core/i18n.js"></script>
+  <script src="js/core/pwa.js"></script>
+  <script src="js/core/router.js"></script>
+
+  <script src="js/domain/especies.js"></script>
+  <script src="js/domain/geografia.js"></script>
+
+  <script src="js/components/toast.js"></script>
+  <script src="js/components/confetti.js"></script>
+  <script src="js/components/player.js"></script>
+  <script src="js/components/chips.js"></script>
+  <script src="js/components/cards.js"></script>
+  <script src="js/components/mapa.js"></script>
+  <script src="js/components/lightbox.js"></script>
+  <script src="js/components/imagenes.js"></script>
+  <script src="js/components/scrollfx.js"></script>
+
+  <script src="js/views/home.js"></script>
+  <script src="js/views/especie.js"></script>
+  <script src="js/views/taxonomia.js"></script>
+  <script src="js/views/mapa.js"></script>
+  <script src="js/views/juegos.js"></script>
+  <script src="js/views/noencontrada.js"></script>
+
+  <script src="js/games/preguntas.js"></script>
+  <script src="js/games/letras.js"></script>
+  <script src="js/games/engine.js"></script>
+
+  <script src="js/shortcuts.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
