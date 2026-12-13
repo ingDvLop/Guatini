@@ -1,0 +1,68 @@
+/* ============================================================
+   Tokens de diseño: colores, tipografía, sombras y radios.
+   Tema claro por defecto; [data-tema="oscuro"] los sobrescribe.
+   ============================================================ */
+:root {
+  --primario: #0f4281;
+  --prim2: #14549e;
+  --acento: #bd1522;
+  --bg: #f4f6f9;
+  --card: #ffffff;
+  --texto: #1b2430;
+  --suave: #5a6673;
+  --borde: #e3e8ee;
+  --ok: #2e7d32;
+  --mal: #c62828;
+  --ok-bg: #e5f4e6;
+  --mal-bg: #fbe9e9;
+  --glass: rgba(255, 255, 255, .82);
+  --brillo: rgba(255, 255, 255, .65);
+  --sombra: 0 1px 3px rgba(15, 40, 80, .07), 0 6px 18px rgba(15, 40, 80, .06);
+  --r: 14px;
+
+  /* Marco de la página */
+  --marco: clamp(8px, 1.3vw, 18px);
+  --radio-marco: 16px;
+  --alto-topbar: 4.1rem;
+
+  /* Fondo exterior del marco */
+  --fondo-marco:
+    radial-gradient(1100px 520px at 6% -10%, #d6e4f6 0%, rgba(214, 228, 246, 0) 62%),
+    radial-gradient(900px 460px at 104% -6%, #f6dfe3 0%, rgba(246, 223, 227, 0) 58%),
+    linear-gradient(180deg, #e8edf5, #f1f4f8);
+
+  /* Tipografía */
+  --fuente-titulos: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, "Times New Roman", serif;
+  --fuente-texto: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+
+  /* Escala tipográfica */
+  --t-xs: .75rem;
+  --t-sm: .875rem;
+  --t-md: 1rem;
+  --t-lg: 1.15rem;
+  --t-xl: clamp(1.45rem, 2.4vw, 1.85rem);
+  --t-2xl: clamp(1.9rem, 3.4vw, 2.6rem);
+  --t-3xl: clamp(2.3rem, 5vw, 3.5rem);
+}
+
+[data-tema="oscuro"] {
+  --primario: #4a8fd4;
+  --prim2: #2f6db5;
+  --acento: #e03545;
+  --bg: #0d1320;
+  --card: #151d2e;
+  --texto: #e8edf4;
+  --suave: #94a2b8;
+  --borde: #263349;
+  --ok: #4caf50;
+  --mal: #ef5350;
+  --ok-bg: #12331a;
+  --mal-bg: #3a1418;
+  --glass: rgba(13, 19, 32, .82);
+  --brillo: rgba(255, 255, 255, .09);
+  --sombra: 0 1px 3px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+  --fondo-marco:
+    radial-gradient(1100px 520px at 6% -10%, #122543 0%, rgba(18, 37, 67, 0) 62%),
+    radial-gradient(900px 460px at 104% -6%, #3a1119 0%, rgba(58, 17, 25, 0) 58%),
+    linear-gradient(180deg, #05080e, #070b12);
+}

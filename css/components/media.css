@@ -1,0 +1,14 @@
+/* ============================================================
+   Medios: créditos, vídeo y visor ampliado (lightbox).
+   ============================================================ */
+.creditos { font-size: .72rem; color: var(--suave); margin-top: .35rem; }
+.video-item video { width: 100%; border-radius: 10px; background: #000; }
+
+.lightbox {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(10, 20, 35, .9);
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: .6rem;
+  cursor: zoom-out; animation: aparece .2s ease;
+}
+.lightbox img { max-width: 92vw; max-height: 88vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0, 0, 0, .6); }
+.lightbox .lb-pie { color: #cfd8e3; font-size: .85rem; }

@@ -1,0 +1,81 @@
+/* ============================================================
+   Tipografía y jerarquía de títulos.
+   - Texto: sans humanista del sistema (legible en pantalla).
+   - Títulos: serif editorial (más personalidad y contraste).
+   - h3: versalitas sans para los subtítulos de panel.
+   ============================================================ */
+body {
+  font-family: var(--fuente-texto);
+  font-size: var(--t-md);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+p { margin: 0 0 .9rem; }
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  color: var(--texto);
+  text-wrap: balance;
+}
+
+/* Nivel 1: gran titular editorial con filete de acento */
+h1 {
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.018em;
+  margin: .2rem 0 .9rem;
+}
+
+/* Nivel 2: sección */
+h2 {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+  margin: 1.8rem 0 .8rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+/* Nivel 3: subtítulo de panel en versalitas */
+h3 {
+  font-family: var(--fuente-texto);
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  color: var(--primario);
+  margin: 1.1rem 0 .45rem;
+}
+
+h4 {
+  font-size: var(--t-lg);
+  font-weight: 700;
+  letter-spacing: -.01em;
+  margin: 1rem 0 .4rem;
+}
+
+/* Los h1 de primer nivel llevan un filete degradado */
+#app > h1 { position: relative; padding-bottom: .75rem; }
+#app > h1::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 74px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--primario), var(--acento));
+}
+
+/* Nombres científicos siempre en cursiva serif */
+.cientifico {
+  font-family: var(--fuente-titulos);
+  font-style: italic;
+  color: var(--suave);
+  letter-spacing: .005em;
+}

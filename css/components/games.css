@@ -1,0 +1,109 @@
+/* ============================================================
+   Minijuegos: selección, pantalla de partida, opciones, letras y final.
+   ============================================================ */
+.juegos-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
+.juego-card {
+  background: var(--card); border: 1px solid var(--borde); border-radius: var(--r);
+  padding: 1.2rem; text-align: center; box-shadow: var(--sombra);
+  text-decoration: none; color: var(--texto); transition: .18s;
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+}
+.juego-card:hover { transform: translateY(-3px); box-shadow: 0 8px 26px rgba(15, 40, 80, .16); }
+.juego-card img { width: 84px; height: 84px; object-fit: contain; transition: .25s; }
+.juego-card:hover img { transform: scale(1.1) rotate(-4deg); }
+.juego-card .j-nombre { font-weight: 700; font-size: 1.05rem; }
+.juego-card .j-desc { font-size: .85rem; color: var(--suave); }
+.juego-card .j-best { font-size: .78rem; font-weight: 700; color: var(--acento); }
+
+.learning-setup {
+  display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(130px, .7fr)) auto;
+  align-items: end; gap: .8rem; margin: 1.2rem 0;
+  padding: 1rem; border: 1px solid var(--borde); border-radius: var(--r);
+  background: var(--card); box-shadow: var(--sombra);
+}
+.learning-setup h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
+.learning-setup p { margin: 0; color: var(--suave); font-size: .84rem; }
+.learning-setup label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
+.learning-setup select {
+  width: 100%; padding: .55rem; border: 1px solid var(--borde); border-radius: 9px;
+  background: var(--card); color: var(--texto); font: inherit;
+}
+.learning-tools { display: flex; align-items: center; justify-content: center; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.learning-hint { margin: 0; color: var(--suave); font-size: .9rem; }
+.learning-explanation { margin: .55rem 0 0; font-weight: 400; }
+
+.juego-pantalla { max-width: 640px; margin: 0 auto; }
+.juego-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .6rem; flex-wrap: wrap; }
+.juego-cab .titulo { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.32rem; letter-spacing: -.01em; }
+.juego-cab .sub { font-size: .82rem; color: var(--suave); }
+.juego-cab .marcador { display: flex; gap: .4rem; flex-wrap: wrap; }
+.pill { background: var(--primario); color: #fff; font-weight: 700; border-radius: 20px; padding: .3rem .8rem; font-size: .85rem; transition: .2s; font-variant-numeric: tabular-nums; }
+.pill.ok { background: var(--ok); }
+.pill.fuego { background: #e8770e; animation: popPill .3s ease; }
+.pill.info { background: var(--suave); }
+@keyframes popPill { 50% { transform: scale(1.25); } }
+
+.juego-progreso { display: flex; gap: 4px; margin: .4rem 0 1rem; }
+.juego-progreso span { flex: 1; height: 6px; border-radius: 3px; background: var(--borde); transition: .3s; }
+.juego-progreso span.actual { background: var(--primario); transform: scaleY(1.7); }
+.juego-progreso span.ok { background: var(--ok); }
+.juego-progreso span.mal { background: var(--mal); }
+
+.juego-caja { background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); padding: 1.4rem; text-align: center; }
+.juego-caja .pregunta { font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; }
+.tecla { font-size: .72rem; color: var(--suave); margin-top: .8rem; }
+.tecla kbd {
+  background: var(--borde); border-radius: 5px; padding: .05rem .38rem;
+  font-family: inherit; font-weight: 700; font-size: .78rem; color: var(--texto);
+}
+
+.opciones { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); margin-top: 1rem; }
+.opcion {
+  border: 2px solid var(--borde); background: var(--card); border-radius: 10px; padding: .55rem .5rem;
+  font-size: .95rem; cursor: pointer; transition: .12s; font-family: inherit; color: var(--texto);
+}
+.opcion:hover:not(:disabled) { border-color: var(--primario); background: rgba(128, 140, 160, .12); transform: translateY(-2px); }
+.opcion.img { aspect-ratio: 4/3; padding: 0; overflow: hidden; }
+.opcion.img img { width: 100%; height: 100%; object-fit: cover; }
+.opcion.cierta { border-color: var(--ok); background: var(--ok-bg); animation: popOpt .35s ease; }
+.opcion.erronea { border-color: var(--mal); background: var(--mal-bg); animation: shake .4s ease; }
+.opcion:disabled { cursor: default; }
+@keyframes popOpt { 50% { transform: scale(1.05); } }
+@keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
+
+.feedback { margin-top: 1rem; padding: .7rem 1rem; border-radius: 10px; font-weight: 600; display: none; }
+.feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); animation: aparece .3s ease both; }
+.feedback.mal { display: block; background: var(--mal-bg); color: var(--mal); animation: aparece .3s ease both; }
+
+.letras-slots { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; margin: 1.2rem 0; min-height: 48px; }
+.slot {
+  width: 40px; height: 46px; border-bottom: 3px solid var(--primario);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.35rem; font-weight: 700; background: var(--card);
+  border-radius: 6px 6px 0 0; cursor: pointer; user-select: none; transition: .15s;
+}
+.slot.espacio { width: 18px; border: none; background: none; cursor: default; }
+.slot.vacia { background: rgba(128, 140, 160, .14); }
+.slot.llena { background: var(--primario); color: #fff; animation: popOpt .25s ease; }
+.slot.revelada { background: var(--acento); color: #fff; }
+.letras-fichas { display: flex; flex-wrap: wrap; gap: .4rem; justify-content: center; }
+.ficha {
+  width: 44px; height: 46px; border-radius: 9px; border: none; cursor: pointer;
+  font-size: 1.25rem; font-weight: 700; font-family: inherit;
+  background: var(--primario); color: #fff; box-shadow: 0 2px 5px rgba(15, 40, 80, .3);
+  transition: .12s;
+}
+.ficha:hover:not(:disabled) { transform: translateY(-2px); }
+.ficha:disabled { opacity: .22; pointer-events: none; }
+.acciones-juego { display: flex; gap: .6rem; justify-content: center; margin-top: 1.2rem; flex-wrap: wrap; }
+
+.final-caja { text-align: center; padding: 2rem 1rem; }
+.final-caja .puntazo { font-family: var(--fuente-titulos); font-size: 3rem; font-weight: 800; color: var(--primario); animation: popOpt .5s ease; font-variant-numeric: tabular-nums; }
+.final-caja .record { color: var(--acento); font-weight: 700; }
+.medalla { font-size: 3.4rem; }
+
+@media (max-width: 760px) {
+  .learning-setup { grid-template-columns: 1fr 1fr; }
+  .learning-setup > div:first-child { grid-column: 1 / -1; }
+  .learning-setup > button { grid-column: 1 / -1; }
+}

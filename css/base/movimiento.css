@@ -1,0 +1,31 @@
+/* ============================================================
+   Efectos de entrada al hacer scroll.
+   El módulo js/components/scrollfx.js añade .visible cuando el
+   bloque entra en pantalla. Sin JavaScript, el contenido sigue
+   siendo visible gracias a la red de seguridad del propio módulo
+   y a prefers-reduced-motion.
+   ============================================================ */
+.revelar { opacity: 0; }
+
+.revelar.visible {
+  opacity: 1;
+  animation: revelar .65s cubic-bezier(.2, .65, .3, 1) backwards;
+}
+
+@keyframes revelar {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(.985);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .revelar { opacity: 1; }
+  .revelar.visible { animation: none; }
+}

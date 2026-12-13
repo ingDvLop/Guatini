@@ -1,0 +1,19 @@
+/* ============================================================
+   Vista del árbol taxonómico (details/summary nativos).
+   ============================================================ */
+.taxo details { background: var(--card); border: 1px solid var(--borde); border-radius: 12px; margin-bottom: .6rem; box-shadow: var(--sombra); }
+.taxo summary {
+  cursor: pointer; padding: .75rem 1rem; font-weight: 700; font-size: 1rem;
+  display: flex; gap: .5rem; align-items: center; list-style: none; border-radius: 12px;
+}
+.taxo summary::-webkit-details-marker { display: none; }
+.taxo summary::before { content: "▸"; transition: .15s; color: var(--acento); font-size: .9rem; }
+.taxo details[open] > summary::before { transform: rotate(90deg); }
+.taxo details[open] > summary { border-bottom: 1px solid var(--borde); border-radius: 12px 12px 0 0; }
+.taxo .taxo-cuerpo { padding: .7rem 1rem 1rem; }
+.taxo .nivel2 { margin: .5rem 0; }
+.taxo .nivel2 > b { font-size: .92rem; }
+.taxo .aves-links { margin: .25rem 0 0 1rem; display: flex; flex-direction: column; }
+.taxo .aves-links a { text-decoration: none; padding: .18rem 0; font-size: .92rem; }
+.taxo .aves-links a:hover { text-decoration: underline; }
+.taxo .aves-links .i { color: var(--suave); font-style: italic; margin-left: .3rem; }

@@ -1,0 +1,20 @@
+/* ============================================================
+   Avisos flotantes (toasts) y confeti de celebración.
+   ============================================================ */
+.confeti { position: fixed; inset: 0; z-index: 300; pointer-events: none; }
+
+#toasts {
+  position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%);
+  z-index: 200; display: flex; flex-direction: column; gap: .5rem; align-items: center;
+  pointer-events: none; width: max-content; max-width: 92vw;
+}
+.toast {
+  background: var(--card); color: var(--texto); border: 1px solid var(--borde);
+  box-shadow: var(--sombra); padding: .65rem 1.1rem; border-radius: 12px;
+  font-weight: 600; font-size: .92rem; animation: subirToast .3s cubic-bezier(.2, .9, .3, 1.25);
+  transition: opacity .3s, transform .3s;
+}
+.toast.ok { border-color: var(--ok); color: var(--ok); }
+.toast.mal { border-color: var(--mal); color: var(--mal); }
+.toast.fuera { opacity: 0; transform: translateY(8px); }
+@keyframes subirToast { from { opacity: 0; transform: translateY(14px) scale(.95); } }

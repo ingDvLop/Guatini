@@ -1,0 +1,22 @@
+/* ============================================================
+   Vista de detalle de una especie.
+   ============================================================ */
+.detalle { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(300px, 1.1fr); gap: 1.4rem; align-items: start; }
+@media (max-width: 860px) { .detalle { grid-template-columns: 1fr; } }
+.panel { background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); padding: 1.1rem; }
+
+.galeria .principal { border-radius: 10px; overflow: hidden; background: var(--borde); }
+.galeria .principal img { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: zoom-in; transition: transform .3s; }
+.galeria .principal img:hover { transform: scale(1.02); }
+.galeria .thumbs { display: flex; gap: .45rem; margin-top: .5rem; overflow-x: auto; padding-bottom: .3rem; }
+.galeria .thumbs img {
+  width: 78px; height: 58px; object-fit: cover; border-radius: 8px; cursor: pointer;
+  opacity: .55; border: 2px solid transparent; transition: .15s;
+}
+.galeria .thumbs img:hover { opacity: .85; }
+.galeria .thumbs img.sel { opacity: 1; border-color: var(--acento); }
+
+.taxo-bread { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .85rem; color: var(--suave); }
+.taxo-bread a { color: var(--primario); text-decoration: none; font-weight: 600; padding: .1rem .4rem; border-radius: 8px; }
+.taxo-bread a:hover { background: rgba(128, 140, 160, .15); }
+.taxo-bread span.sep { opacity: .5; }

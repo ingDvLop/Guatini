@@ -1,0 +1,34 @@
+/* ============================================================
+   Mapa georreferenciado: lienzo, marcadores, popup y leyenda.
+   ============================================================ */
+.mapa-wrap { background: #dcebf7; border: 1px solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); overflow: hidden; padding: 10px; }
+[data-tema="oscuro"] .mapa-wrap { background: #10233a; }
+.mapa-foto { position: relative; }
+.mapa-foto > img { width: 100%; height: auto; display: block; }
+.map-mark {
+  position: absolute; width: 15px; height: 15px; border-radius: 50%;
+  border: 2.5px solid #fff; transform: translate(-50%, -50%);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .5); cursor: pointer; padding: 0;
+  transition: .12s; animation: caer .45s cubic-bezier(.2, .9, .3, 1.4) both;
+}
+@keyframes caer { from { opacity: 0; transform: translate(-50%, -180%); } to { opacity: 1; transform: translate(-50%, -50%); } }
+.map-mark:hover { transform: translate(-50%, -50%) scale(1.5); z-index: 5; }
+.map-leyenda { display: flex; gap: .8rem; flex-wrap: wrap; margin: .7rem 0 1rem; font-size: .8rem; align-items: center; }
+.map-leyenda .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; margin-right: .3rem; vertical-align: -1px; border: 1.5px solid #fff; box-shadow: 0 0 2px rgba(0, 0, 0, .4); }
+.mapa-toolbar { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.mapa-toolbar select { padding: .5rem .6rem; border: 1px solid var(--borde); border-radius: 10px; font-size: .88rem; background: var(--card); color: var(--texto); }
+
+.popup {
+  position: absolute; z-index: 10; background: var(--card); border: 1px solid var(--borde);
+  border-radius: 12px; box-shadow: 0 6px 24px rgba(0, 0, 0, .25); padding: .6rem; width: 215px;
+  transform: translate(-50%, calc(-100% - 14px)); animation: pop .18s ease;
+}
+.popup::after {
+  content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  border: 8px solid transparent; border-top-color: var(--card);
+}
+.popup img { width: 100%; height: 100px; object-fit: cover; border-radius: 7px; }
+.popup .p-nombre { font-weight: 700; font-size: .9rem; margin-top: .35rem; }
+.popup .p-cient { font-size: .78rem; font-style: italic; color: var(--suave); }
+.popup a { display: inline-block; margin-top: .4rem; font-size: .8rem; font-weight: 700; }
+@keyframes pop { 50% { transform: translate(-50%, calc(-100% - 14px)) scale(1.05); } }
