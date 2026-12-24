@@ -1,0 +1,53 @@
+/* ============================================================
+   Vista de detalle de una especie.
+   ============================================================ */
+.detalle { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(300px, 1.1fr); gap: 1.4rem; align-items: start; }
+.detalle > div { display: grid; gap: 1rem; align-content: start; }
+@media (max-width: 860px) { .detalle { grid-template-columns: 1fr; } }
+.panel { background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); padding: 1.1rem; }
+.panel > :last-child { margin-bottom: 0; }
+.pila { display: grid; gap: 1rem; align-content: start; }
+
+.panel-titulo { display: flex; align-items: center; gap: .45rem; }
+.panel-titulo .ico { width: 18px; height: 18px; vertical-align: 0; }
+.panel-titulo:not(:first-child) { margin-top: 1.15rem; }
+.texto-largo { white-space: pre-line; }
+
+.aviso-idioma {
+  display: flex; align-items: flex-start; gap: .5rem;
+  background: rgba(232, 163, 61, .16); border: 1px solid rgba(232, 163, 61, .5);
+  border-radius: 10px; padding: .55rem .8rem; font-size: .86rem; margin: .2rem 0 .4rem;
+}
+.aviso-idioma .ico { width: 18px; height: 18px; margin-top: .12rem; color: #b8791a; }
+[data-tema="oscuro"] .aviso-idioma .ico { color: #f0b95a; }
+
+.galeria .principal { border-radius: 10px; overflow: hidden; background: var(--borde); }
+.galeria .principal img { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: zoom-in; transition: transform .3s; }
+.galeria .principal img:hover { transform: scale(1.02); }
+.galeria .thumbs { display: flex; gap: .45rem; margin-top: .5rem; overflow-x: auto; padding-bottom: .3rem; }
+.galeria .thumbs img {
+  width: 78px; height: 58px; object-fit: cover; border-radius: 8px; cursor: pointer;
+  opacity: .55; border: 2px solid transparent; transition: .15s; flex: 0 0 auto;
+}
+.galeria .thumbs img:hover { opacity: .85; }
+.galeria .thumbs img.sel { opacity: 1; border-color: var(--acento); }
+
+.creditos-audio { margin-top: -.25rem; margin-bottom: .6rem; }
+.creditos-mapa { margin-top: .5rem; }
+.kbd-ico {
+  display: inline-grid; place-items: center; width: 20px; height: 20px;
+  border-radius: 5px; background: var(--borde); color: var(--texto);
+}
+.kbd-ico .ico { width: 14px; height: 14px; vertical-align: 0; }
+
+.taxo-bread { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; font-size: .85rem; color: var(--suave); }
+.taxo-bread a { color: var(--primario); text-decoration: none; font-weight: 600; padding: .1rem .4rem; border-radius: 8px; }
+.taxo-bread a:hover { background: rgba(128, 140, 160, .15); }
+.taxo-bread .sep { display: inline-flex; opacity: .55; }
+.taxo-bread .sep .ico { width: 15px; height: 15px; vertical-align: 0; }
+
+/* Página no encontrada */
+.panel-404 { max-width: 640px; margin: 2rem auto; text-align: center; }
+.icono-404 { display: flex; justify-content: center; color: var(--primario); margin-bottom: .5rem; }
+.icono-404 .ico { width: 58px; height: 58px; }
+.acciones-404 { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
