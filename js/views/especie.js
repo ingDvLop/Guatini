@@ -191,7 +191,7 @@
     const state = G.core.state;
     const sp = state.especie;
     if (!sp) return;
-    const foto = sp.fotos[i];
+    const foto = (sp.fotos || [])[i];
     const img = $("#foto-principal");
     if (!img || !foto) return;
 
@@ -205,7 +205,8 @@
   function cambiarFotoDir(dir) {
     const state = G.core.state;
     if (!state.especie) return;
-    const n = state.especie.fotos.length;
+    const n = (state.especie.fotos || []).length;
+    if (!n) return;
     state.fotoIdx = (state.fotoIdx + dir + n) % n;
     pintarFoto(state.fotoIdx);
   }
@@ -213,7 +214,9 @@
   function abrirLightbox() {
     const state = G.core.state;
     if (!state.especie) return;
-    lightbox.abrir(state.especie, state.especie.fotos[state.fotoIdx]);
+    const foto = (state.especie.fotos || [])[state.fotoIdx];
+    if (!foto) return;
+    lightbox.abrir(state.especie, foto);
   }
 
   /** Bloque de un vídeo: incrusta YouTube/Vimeo, reproduce MP4 directo o enlaza. */
@@ -274,7 +277,10 @@
       estado ? esp.colorEstado(estado) : esp.COLOR_SIN_ESTADO
     );
     const enRespaldo = esp.idiomaDe(sp) !== esp.idiomaCargado();
-    const foto0 = sp.fotos[0];
+    const fotos = Array.isArray(sp.fotos) ? sp.fotos : [];
+    const sonidos = Array.isArray(sp.sonidos) ? sp.sonidos : [];
+    const videos = Array.isArray(sp.videos) ? sp.videos : [];
+    const foto0 = fotos[0];
 
     app().innerHTML = `
       <a class="volver" href="#/aves">${ico("atras")}<span>${esc(ti("allBirds"))}</span></a>
@@ -286,12 +292,14 @@
       <div class="detalle">
         <div>
           <div class="panel galeria revelar">
-            <div class="principal"><img id="foto-principal" src="${esc(asset(foto0.ruta))}" alt="${esc(sp.nombre)}"></div>
-            ${sp.fotos.length > 1 ? `<div class="thumbs">${sp.fotos.map((f, i) =>
+            ${foto0
+              ? `<div class="principal"><img id="foto-principal" src="${esc(asset(foto0.ruta))}" alt="${esc(sp.nombre)}"></div>`
+              : `<div class="principal sin-media" aria-hidden="true">${ico("fotos")}</div>`}
+            ${fotos.length > 1 ? `<div class="thumbs">${fotos.map((f, i) =>
               `<img src="${esc(thumb(f.ruta))}"${esExterna(f.ruta) ? "" : ` data-fallback="${esc(asset(f.ruta))}"`} data-i="${i}" loading="lazy" alt="${esc(ti("photo"))} ${i + 1}">`).join("")}</div>` : ""}
             <div class="creditos" id="creditos"></div>
           </div>
-          ${sp.videos.map(v => bloqueVideo(v, sp)).join("")}
+          ${videos.map(v => bloqueVideo(v, sp)).join("")}
         </div>
 
         <div class="pila">
@@ -304,9 +312,9 @@
             ${sp.dimorfismo ? `<h3 class="panel-titulo">${ico("dimorfismo")}<span>${esc(ti("dimorphism"))}</span></h3><p class="texto-largo">${esc(sp.dimorfismo)}</p>` : ""}
           </div>
 
-          ${sp.sonidos.length ? `<div class="panel revelar">
+          ${sonidos.length ? `<div class="panel revelar">
             <h3 class="panel-titulo">${ico("sonido")}<span>${esc(ti("songSounds"))}</span></h3>
-            ${sp.sonidos.map(s => `
+            ${sonidos.map(s => `
               ${player.html(s.ruta)}
               <div class="creditos creditos-audio">${creditos(s)}</div>`).join("")}
           </div>` : ""}
@@ -327,7 +335,7 @@
         pintarFoto(state.fotoIdx);
       })
     );
-    $("#foto-principal").addEventListener("click", abrirLightbox);
+    $("#foto-principal")?.addEventListener("click", abrirLightbox);
   }
 
   G.views.especie = vistaEspecie;

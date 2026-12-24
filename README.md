@@ -8,7 +8,7 @@ Enciclopedia didáctica de las aves de Cuba en HTML, CSS y JavaScript sin compil
 index.html                  Página única con la CSP estricta y los scripts por capas
 manifest.webmanifest        Manifiesto PWA
 sw.js                       Service Worker (shell + runtime + paquetes offline por especie)
-css/                        Estilos por capas: base/, layout/, components/, views/
+css/                        Estilos por capas: base/, layout/, components/, views/ (incluye editor.css)
 js/
   data/
     guatini.data.js         Cabecera: meta, textos, filtros, lista de especies y fichas vacías
@@ -16,10 +16,10 @@ js/
   core/                     namespace, dom, icons, utils, storage, export, state, theme-boot,
                             theme, i18n, pwa, router
   domain/                   especies.js (carga de fichas, respaldo, filtros, estados),
-                            geografia.js
+                            editor.js (ajustes locales, validación, copias y ZIP), geografia.js
   components/               toast, confetti, player, chips, cards, creditos, mapa, lightbox,
                             imagenes, scrollfx
-  views/                    home, especie, taxonomia, mapa, juegos, noencontrada
+  views/                    home, especie, taxonomia, mapa, juegos, editor, noencontrada
   games/                    preguntas.js, letras.js, engine.js
   shortcuts.js, main.js     Atajos de teclado y arranque
 image/, thumbs/image/       Fotos originales y miniaturas
@@ -131,11 +131,32 @@ Qué se traduce y qué no:
 - El selector de idioma está en el panel de ajustes (botones `ES`, `EN`, `PT`); guarda la preferencia en `localStorage` (`guatini_idioma` y `guatini-language`) y emite el evento `guatini:idioma-cambiado`, que `main.js` atiende recargando las fichas del nuevo idioma y volviendo a pintar la vista.
 - Los textos de la interfaz están en `js/core/i18n.js` (`G.core.i18n.t(clave, datos)`); se interpolan los marcadores `{nombre}`. El orden de búsqueda es `textos[lang][clave] ?? textos.es[clave] ?? clave`.
 
+## Editor de aves (Ajustes → Abrir editor)
+
+El editor integrado vive en `js/domain/editor.js` (datos y lógica) y `js/views/editor.js` y `css/views/editor.css` (interfaz). Se abre desde el botón **Abrir editor** del panel de ajustes o directamente en `#/editor`. Permite **agregar, editar, eliminar y restaurar** aves y todo lo que se informa de ellas:
+
+- **Lista**: buscador por nombre común o científico, contador, insignias **Nueva** / **Modificada**, fotos en miniatura (o marcador SVG si no hay fotos), sección de **aves eliminadas** con su nombre original para restaurarlas y resumen de cambios locales.
+- **Formulario**: pestañas de idioma `es`, `en`, `pt` (con botón para copiar los textos desde español); nombre común y descripción obligatorios en los tres idiomas; nidificación y dimorfismo opcionales (se guardan como `null` si quedan vacíos); nombre científico, género, familia y orden compartidos; características por las seis categorías canónicas (conservación con selección única; el resto con casillas; al menos una opción por categoría; los nombres traducidos y los iconos se reconstruyen desde el catálogo de filtros); y medios (`fotos`, `sonidos`, `videos`) con alta, baja, reordenación, vista previa, póster de vídeo y metadatos (`fecha`, `lat`, `lon`, `autor`, `licencia`).
+- **Medios y validación**: las fotos/sonidos/vídeos admiten rutas locales con prefijo correcto (`image/` o `thumbs/image/`, `audio/`, `video/`; se normaliza `assets/`) o URLs externas `https://` con dominio válido y sin espacios; YouTube y Vimeo exigen un identificador válido; `lat`/`lon` deben ir juntos y dentro de rango (`-90..90`, `-180..180`). Los medios compartidos se guardan idénticos en los tres idiomas.
+- **Altas nuevas**: el editor asigna el siguiente `id` numérico (máximo actual + 1) y genera un `<slug>` ASCII único a partir del nombre en español; las ediciones posteriores conservan `id` y `slug`. Las aves sin fotos usan marcadores SVG en la tarjeta del catálogo, la galería de la ficha y el popup del mapa.
+- **Persistencia local**: los cambios se guardan en el navegador en IndexedDB (`guatini-editor`, almacén `estado`, clave `overlay`) con espejo en `localStorage` (`guatini_editor_overlay`) y respaldo en memoria si el almacenamiento no está disponible. El *overlay* tiene la forma `{ version: 1, actualizado, eliminadas: [ids], nuevas: [{ id, slug }], fichas: { "<id>": { es, en, pt } } }` y se precarga en `js/domain/especies.js` antes de cargar las fichas, por lo que se aplica en todas las vistas. Tras guardar, eliminar, restaurar, descartar o importar se recarga la página con un aviso breve (flash en `sessionStorage`). Funciona también desde `file://` (con almacenamiento propio de ese origen).
+- **Copia de seguridad JSON**: *Descargar copia JSON* genera `guatini-editor-copia.json` con `{ app: "Guatiní", tipo: "guatini-editor", version: 1, exportado, overlay }`; *Importar copia* lo valida, normaliza y sustituye los cambios locales (previa confirmación).
+- **Exportar cambios para el proyecto**: *Exportar cambios* construye en el navegador `guatini-datos.zip` (ZIP sin compresión) con `js/data/guatini.data.js` actualizado (lista `especies` y `fichas: {}`), los tres archivos `js/data/especies/<slug>.<lang>.js` de cada ave nueva o modificada y un `LEEME.txt` con instrucciones y la lista de archivos de especies eliminadas que deben borrarse a mano. Para incorporarlo al proyecto: descomprime el ZIP en la raíz sobrescribiendo archivos, borra los archivos indicados en `LEEME.txt` si eliminaste aves y ejecuta los validadores.
+
 ## Cómo añadir un ave
 
-1. Elige un `id` numérico nuevo (los actuales van del 187 al 212) y un `<slug>` ASCII en minúsculas (por ejemplo `carpintero-cubano`).
+### Desde el editor
+
+1. Abre **Ajustes → Abrir editor** (`#/editor`) y pulsa **Agregar ave**.
+2. Completa los textos en español, inglés y portugués, los datos compartidos, las seis categorías de características y los medios. Si dejas algún campo obligatorio vacío o una ruta inválida, el formulario muestra los errores sin perder lo escrito.
+3. Guarda el ave. Los cambios quedan en tu navegador (IndexedDB/localStorage) y se aplican al instante en catálogo, fichas, taxonomía y mapa.
+4. Descarga la copia JSON si quieres conservar tus cambios o pasarlos a otro navegador. Cuando quieras publicarlos en el proyecto, pulsa **Exportar cambios**, aplica el ZIP como se explica arriba, borra los archivos listados en `LEEME.txt` si eliminaste aves y ejecuta los validadores.
+
+### A mano
+
+1. Elige un `id` numérico nuevo (los actuales van del 187 al 212; el editor usaría el siguiente libre) y un `<slug>` ASCII en minúsculas (por ejemplo `carpintero-cubano`).
 2. Crea `js/data/especies/<slug>.es.js` con la ficha completa en español. Copia la estructura de una ficha existente y respeta los nombres de los campos.
-3. Crea `js/data/especies/<slug>.en.js` y `js/data/especies/<slug>.pt.js` con los textos traducidos, manteniendo **idénticos** `cientifico`, `taxonomia`, `fotos`, `sonidos` y `videos`, y usando el mismo `id` cambiando `idioma` y la clave (`"<id>.en"`, `"<id>.pt"`). Si todavía no tienes traducción, puedes omitir esos archivos y el sitio mostrará la ficha en español con aviso de respaldo.
+3. Crea `js/data/especies/<slug>.en.js` y `js/data/especies/<slug>.pt.js` con los textos traducidos, manteniendo **idénticos** `cientifico`, `taxonomia`, `fotos`, `sonidos` y `videos`, y usando el mismo `id` cambiando `idioma` y la clave (`"<id>.en"`, `"<id>.pt"`). Si todavía no tienes traducción, puedes omitir esos archivos y el sitio mostrará la ficha en español con aviso de respaldo. El editor, en cambio, requiere nombre y descripción en los tres idiomas.
 4. Añade la entrada a la lista `especies` de `js/data/guatini.data.js`:
 
 ```js
@@ -202,7 +223,7 @@ Todos los iconos de la interfaz son SVG en línea de estilo Material Symbols; no
 
 ## Service Worker y uso sin conexión
 
-- `sw.js` precachea el shell (`APP_SHELL`): HTML, CSS, JS, mapa, logotipo e iconos PWA con los nombres de caché `guatini-shell-v15` y `guatini-runtime-v15`.
+- `sw.js` precachea el shell (`APP_SHELL`): HTML, CSS (incluidos los estilos del editor), JS (incluido el editor), mapa, logotipo e iconos PWA con los nombres de caché `guatini-shell-v16` y `guatini-runtime-v16`.
 - En tiempo de ejecución se cachean las imágenes visitadas (con límite `MAX_RUNTIME_IMAGES`) y los scripts de fichas de especies (`js/data/especies/<slug>.<idioma>.js`), que se reconocen con `esDatosDeEspecie`. Así las fichas ya visitadas siguen disponibles sin conexión.
 - La descarga de paquetes offline por especie (`pwa.js` + mensajes al SW) solo acepta medios locales del mismo origen (fotos, audio y vídeo) y guarda cada paquete en una caché `guatini-species-<id>-…`.
 - Si cambias cualquier archivo incluido en `APP_SHELL`, sube el número de versión en `const CACHE = "guatini-shell-vN"` y `const RUNTIME_CACHE = "guatini-runtime-vN"` para invalidar las cachés antiguas.
@@ -232,7 +253,7 @@ Solo requieren Python 3; `make_thumbs.py` necesita además Pillow.
 | --- | --- |
 | `validar_datos.py` | Comprueba la cabecera (sin fichas ni textos de especies), la existencia de cada archivo por idioma, la estructura de las fichas, los atributos canónicos (clave, nombre e icono), la coherencia de medios/taxonomía/científico entre idiomas, los archivos locales y las URLs externas, y que los iconos existan en `icons.js`. `python herramientas/validar_datos.py` |
 | `validar_sitio.py` | Valida `index.html` (`lang`, `<main>`, ids únicos, `alt`, referencias locales, CSP sin scripts inline) y llama al validador de datos. `python herramientas/validar_sitio.py` |
-| `test_sitio.py` | Pruebas `unittest` del sitio: PWA, i18n es/en/pt, CSP, exportación, aprendizaje, datos por especie/idioma, medios externos, iconos SVG sin emojis, características y caché offline. `python herramientas/test_sitio.py` |
+| `test_sitio.py` | Pruebas `unittest` del sitio: PWA, i18n es/en/pt, CSP, exportación, aprendizaje, datos por especie/idioma, medios externos, iconos SVG sin emojis, características, editor de aves (infraestructura, dominio, formulario, exportación/importación, marcadores sin fotos) y caché offline. `python herramientas/test_sitio.py` |
 | `make_thumbs.py` | Genera las miniaturas de `image/` en `thumbs/image/` (máximo 520 px). `python herramientas/make_thumbs.py` |
 | `build_data.py` | Importador legado desde la base SQLite de Guatini v1.0 (`main.db`). Genera la cabecera y las fichas en español; conserva y referencia las fichas `en`/`pt` existentes. Opciones: `--db`, `--output`, `--dry-run`. `python herramientas/build_data.py --dry-run` |
 

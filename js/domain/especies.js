@@ -65,6 +65,11 @@
   /** Carga la ficha de una especie en un idioma; si falla, prueba con el idioma base. */
   async function cargarFicha(entrada, lang) {
     const clave = entrada.id + "." + lang;
+    // Las fichas locales del editor (o las nuevas aves) ya están precargadas
+    // en GUATINI.fichas antes de cargar el idioma, sin archivo que inyectar.
+    if (GUATINI.fichas[clave]) {
+      return { ficha: GUATINI.fichas[clave], idioma: lang };
+    }
     const src = archivoDe(entrada, lang);
     if (src && await inyectar(clave, src)) {
       return { ficha: GUATINI.fichas[clave], idioma: lang };

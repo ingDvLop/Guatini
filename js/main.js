@@ -52,10 +52,16 @@
       const [tema, dificultad] = String(config || "").split("~");
       G.games.engine.iniciarAprendizaje({ tema, dificultad });
     });
+    router.registrar("editor", param => G.views.editor(param));
     router.registrar("404", () => G.views.noEncontrada());
   }
 
   async function arrancar() {
+    try {
+      await G.domain.editor.inicializar();
+    } catch (error) {
+      console.error("No se pudieron aplicar los cambios locales del editor:", error);
+    }
     try {
       await G.domain.especies.cargarIdioma(G.core.i18n.idiomaActual());
     } catch (error) {

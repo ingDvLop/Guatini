@@ -1,5 +1,5 @@
-const CACHE = "guatini-shell-v15";
-const RUNTIME_CACHE = "guatini-runtime-v15";
+const CACHE = "guatini-shell-v16";
+const RUNTIME_CACHE = "guatini-runtime-v16";
 const SPECIES_CACHE_PREFIX = "guatini-species-";
 const MAX_RUNTIME_IMAGES = 160;
 const APP_SHELL = [
@@ -27,6 +27,7 @@ const APP_SHELL = [
   "./css/components/feedback.css",
   "./css/views/especie.css",
   "./css/views/taxonomia.css",
+  "./css/views/editor.css",
   "./js/core/theme-boot.js",
   "./js/data/guatini.data.js",
   "./js/core/namespace.js",
@@ -42,6 +43,7 @@ const APP_SHELL = [
   "./js/core/router.js",
   "./js/domain/especies.js",
   "./js/domain/geografia.js",
+  "./js/domain/editor.js",
   "./js/components/toast.js",
   "./js/components/confetti.js",
   "./js/components/player.js",
@@ -57,6 +59,7 @@ const APP_SHELL = [
   "./js/views/taxonomia.js",
   "./js/views/mapa.js",
   "./js/views/juegos.js",
+  "./js/views/editor.js",
   "./js/views/noencontrada.js",
   "./js/games/preguntas.js",
   "./js/games/letras.js",

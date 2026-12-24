@@ -33,6 +33,7 @@
   <link rel="stylesheet" href="css/components/feedback.css">
   <link rel="stylesheet" href="css/views/especie.css">
   <link rel="stylesheet" href="css/views/taxonomia.css">
+  <link rel="stylesheet" href="css/views/editor.css">
 </head>
 <body>
   <a class="skip-link" href="#app" data-i18n="skipToContent">Saltar al contenido principal</a>
@@ -70,6 +71,13 @@
         <button type="button" data-idioma-opcion="en">EN</button>
         <button type="button" data-idioma-opcion="pt">PT</button>
       </div>
+    </div>
+    <div class="ajuste-opcion">
+      <div>
+        <strong data-i18n="editorManage">Administrar aves</strong>
+        <small data-i18n="editorManageHint">Añade, edita o elimina aves y toda su información</small>
+      </div>
+      <a class="btn-mini" id="btn-editor-aves" href="#/editor" data-i18n="editorOpen">Abrir editor</a>
     </div>
     <div class="ajuste-opcion">
       <div>
@@ -122,6 +130,7 @@
 
   <script src="js/domain/especies.js"></script>
   <script src="js/domain/geografia.js"></script>
+  <script src="js/domain/editor.js"></script>
 
   <script src="js/components/toast.js"></script>
   <script src="js/components/confetti.js"></script>
@@ -139,6 +148,7 @@
   <script src="js/views/taxonomia.js"></script>
   <script src="js/views/mapa.js"></script>
   <script src="js/views/juegos.js"></script>
+  <script src="js/views/editor.js"></script>
   <script src="js/views/noencontrada.js"></script>
 
   <script src="js/games/preguntas.js"></script>

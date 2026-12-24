@@ -22,6 +22,11 @@
 [data-tema="oscuro"] .aviso-idioma .ico { color: #f0b95a; }
 
 .galeria .principal { border-radius: 10px; overflow: hidden; background: var(--borde); }
+.galeria .principal.sin-media {
+  aspect-ratio: 4/3; display: grid; place-items: center;
+  background: var(--bg); color: var(--suave);
+}
+.galeria .principal.sin-media .ico { width: 56px; height: 56px; opacity: .55; vertical-align: 0; }
 .galeria .principal img { width: 100%; aspect-ratio: 4/3; object-fit: cover; cursor: zoom-in; transition: transform .3s; }
 .galeria .principal img:hover { transform: scale(1.02); }
 .galeria .thumbs { display: flex; gap: .45rem; margin-top: .5rem; overflow-x: auto; padding-bottom: .3rem; }

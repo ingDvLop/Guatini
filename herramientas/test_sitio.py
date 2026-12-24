@@ -294,6 +294,113 @@ class PruebasGuatini(unittest.TestCase):
         for ruta in re.findall(r'^\s*"(\./[^"]+)",?$', sw, re.M):
             self.assertTrue((ROOT / ruta[2:]).exists(), f"APP_SHELL apunta a un archivo inexistente: {ruta}")
 
+    def test_editor_infraestructura_y_ajustes(self):
+        html = _leer("index.html")
+        self.assertIn('href="css/views/editor.css"', html)
+        self.assertIn('src="js/domain/editor.js"', html)
+        self.assertIn('src="js/views/editor.js"', html)
+        self.assertIn('id="btn-editor-aves"', html)
+        self.assertIn('href="#/editor"', html)
+        self.assertIn('data-i18n="editorOpen"', html)
+        main = _leer("js/main.js")
+        self.assertIn("G.domain.editor.inicializar()", main)
+        self.assertRegex(main, r'router\.registrar\("editor"')
+        router = _leer("js/core/router.js")
+        self.assertIn("editor:", router)
+
+    def test_editor_dominio_crud_almacenamiento_y_exportacion(self):
+        dominio = _leer("js/domain/editor.js")
+        for pieza in (
+            'const DB_NOMBRE = "guatini-editor";',
+            'const CLAVE_LOCAL = "guatini_editor_overlay";',
+            'const DB_STORE = "estado";',
+            'const DB_CLAVE = "overlay";',
+            "eliminadas: [], nuevas: [], fichas: {}",
+            "function prepararFichas",
+            "function borradorDesdeFichas",
+            "async function cargarAve",
+            "async function guardarAve",
+            "async function eliminarAve",
+            "async function restaurarAve",
+            "async function reiniciar",
+            "function crearCopia",
+            "async function importarCopia",
+            "function crearZip",
+            "function exportarPaquete",
+            "guatini-datos.zip",
+            "LEEME.txt",
+            "js/data/guatini.data.js",
+            'tipo: "guatini-editor"',
+            'image/',
+            'audio/',
+            'video/',
+            "youtubeId",
+            "vimeoId",
+        ):
+            self.assertIn(pieza, dominio, f"Falta en el dominio del editor: {pieza}")
+        self.assertIn("G.domain.editor = {", dominio)
+
+    def test_editor_vista_formulario_y_medios(self):
+        vista = _leer("js/views/editor.js")
+        for pieza in (
+            'data-texto=',
+            'data-compartido="cientifico"',
+            'data-taxonomia="genero"',
+            'data-attr-cat=',
+            'data-media-accion=',
+            'data-media-campo=',
+            'data-accion="tab-idioma"',
+            'data-accion="eliminar"',
+            'data-accion="restaurar"',
+            'id="editor-form"',
+            'id="editor-eliminadas"',
+            'id="editor-export-aviso"',
+            'id="editor-importar-input"',
+            'id="editor-errores"',
+            "window.confirm",
+            "recargarConAviso",
+        ):
+            self.assertIn(pieza, vista, f"Falta en la vista del editor: {pieza}")
+        css = _leer("css/views/editor.css")
+        for pieza in (
+            ".editor-vista",
+            ".editor-form",
+            ".editor-tab",
+            ".editor-media-item",
+            ".editor-eliminadas",
+            ".editor-aviso-export",
+            "@media",
+        ):
+            self.assertIn(pieza, css, f"Falta en editor.css: {pieza}")
+
+    def test_editor_i18n_e_iconos(self):
+        i18n = _leer("js/core/i18n.js")
+        for clave in (
+            "editorOpen", "editorTitle", "editorSave", "editorSaving", "editorDelete",
+            "editorRestore", "editorExport", "editorExportJson", "editorImport",
+            "editorReset", "editorDeletedTitle", "editorDeletedHint", "editorSavedToast",
+            "editorDeletedToast", "editorRestoredToast", "editorResetToast", "editorImportOk",
+            "editorSaveError",
+        ):
+            self.assertEqual(i18n.count(clave + ":"), 3, f"La clave {clave} debe existir en es, en y pt")
+        icons = _leer("js/core/icons.js")
+        for nombre in ("agregar", "editar", "eliminar", "descargar", "subir", "revertir", "guardar", "abajo"):
+            self.assertIn(f'"{nombre}": {{ vb:', icons, f"Falta el icono SVG del editor: {nombre}")
+
+    def test_editor_marcadores_sin_fotos_y_sw(self):
+        self.assertIn("sin-foto-ico", _leer("js/components/cards.js"))
+        self.assertIn('sin-foto', _leer("js/components/cards.js"))
+        self.assertIn(".foto.sin-foto", _leer("css/components/cards.css"))
+        self.assertIn("principal sin-media", _leer("js/views/especie.js"))
+        self.assertIn(".principal.sin-media", _leer("css/views/especie.css"))
+        self.assertIn("popup-sin-foto", _leer("js/components/mapa.js"))
+        self.assertIn(".popup-sin-foto", _leer("css/components/mapa.css"))
+        sw = _leer("sw.js")
+        for ruta in ("./css/views/editor.css", "./js/domain/editor.js", "./js/views/editor.js"):
+            self.assertIn(ruta, sw)
+        self.assertIn('"guatini-shell-v16"', sw)
+        self.assertIn('"guatini-runtime-v16"', sw)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

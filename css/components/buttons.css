@@ -28,9 +28,12 @@
   padding: .28rem .75rem; border-radius: 20px; border: 1px solid var(--borde);
   background: var(--card); color: var(--suave); cursor: pointer;
   font-size: .8rem; font-weight: 600; font-family: inherit; transition: .15s; line-height: 1.35;
+  text-decoration: none;
 }
 .btn-mini .ico { width: 16px; height: 16px; vertical-align: 0; }
 .btn-mini:hover { color: var(--texto); border-color: var(--primario); }
+.btn-mini:disabled { opacity: .45; cursor: not-allowed; }
+.btn-mini:disabled:hover { color: var(--suave); border-color: var(--borde); }
 
 /* Enlace "volver" compartido por las vistas */
 .volver {

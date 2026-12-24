@@ -16,6 +16,12 @@
 }
 .card-ave .foto:has(img.ok),
 .card-ave .foto:has(img.rota) { animation: none; background: var(--borde); }
+.card-ave .foto.sin-foto {
+  animation: none; background: var(--bg); color: var(--suave);
+  display: grid; place-items: center;
+}
+.sin-foto-ico { display: grid; place-items: center; opacity: .55; }
+.sin-foto-ico .ico { width: 46px; height: 46px; vertical-align: 0; }
 @keyframes brillo { to { background-position: -200% 0; } }
 .card-ave .foto img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s, transform .35s; }
 .card-ave .foto img.ok { opacity: 1; }

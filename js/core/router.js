@@ -18,6 +18,7 @@
     juegos: "juegos",
     juego: "juegos",
     aprendizaje: "juegos",
+    editor: "",
   };
 
   function registrar(ruta, vista) {
@@ -31,8 +32,8 @@
     const vista = rutas[ruta] || (ruta ? rutas["404"] : rutas[""]) || rutas[""];
     if (!vista) return;
     vista(param);
-    // Las vistas que personalizan el título (ficha y 404) lo fijan ellas mismas.
-    if (ruta !== "especie" && ruta !== "404" && rutas[ruta]) {
+    // Las vistas que personalizan el título (ficha, editor y 404) lo fijan ellas mismas.
+    if (ruta !== "especie" && ruta !== "editor" && ruta !== "404" && rutas[ruta]) {
       const meta = G.domain.especies && G.domain.especies.meta();
       document.title = (meta && meta.tituloPagina) || "Guatiní — Aves de Cuba";
     }

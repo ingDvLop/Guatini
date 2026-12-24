@@ -26,7 +26,12 @@
   /** Contenido del popup que se abre al pulsar un marcador. */
   function popupHTML(sp) {
     const t = G.core.i18n.t;
-    return `<img src="${esc(thumb(sp.fotos[0].ruta))}" alt="">
+    const fotos = Array.isArray(sp.fotos) ? sp.fotos : [];
+    const foto = fotos[0];
+    const imagen = foto
+      ? `<img src="${esc(thumb(foto.ruta))}" alt="">`
+      : `<div class="popup-sin-foto" aria-hidden="true">${icono("fotos")}</div>`;
+    return `${imagen}
       <div class="p-nombre">${esc(sp.nombre)}</div>
       <div class="p-cient">${esc(sp.cientifico || "")}</div>
       <a href="#/especie/${esc(sp.id)}">${esc(t("viewSheet"))} ${icono("adelante")}</a>`;
