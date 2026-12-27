@@ -94,7 +94,12 @@
     "subir": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 19V8M7.5 12.5 12 8l4.5 4.5M5 5h14\"/></g>" },
     "revertir": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 9V5m0 4h4M5.5 8.5A8 8 0 1 1 4.8 14\"/></g>" },
     "guardar": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linejoin=\"round\"><path d=\"M5 4h11l3 3v13H5z\"/><path d=\"M8 4v5h7V4M8 20v-6h8v6\"/></g>" },
-    "abajo": { vb: "0 0 24 24", svg: "<path d=\"m6 9 6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>" }
+    "abajo": { vb: "0 0 24 24", svg: "<path d=\"m6 9 6 6 6-6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>" },
+    "acercar": { vb: "0 0 24 24", svg: "<path d=\"M12 5v14M5 12h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>" },
+    "alejar": { vb: "0 0 24 24", svg: "<path d=\"M5 12h14\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"/>" },
+    "centrar": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"><circle cx=\"12\" cy=\"12\" r=\"6.1\"/><circle cx=\"12\" cy=\"12\" r=\"1.5\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 2.6v3.1M12 18.3v3.1M2.6 12h3.1M18.3 12h3.1\"/></g>" },
+    "pantalla": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5\"/></g>" },
+    "contraer": { vb: "0 0 24 24", svg: "<g fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5\"/></g>" }
   };
 
   const ICONO_RESERVA = "descripcion";

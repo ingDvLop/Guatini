@@ -12,6 +12,7 @@ css/                        Estilos por capas: base/, layout/, components/, view
 js/
   data/
     guatini.data.js         Cabecera: meta, textos, filtros, lista de especies y fichas vacías
+    mapa.geo.js             Cartografía vectorial local: Cuba, 16 provincias y países vecinos
     especies/<slug>.<lang>.js  Una ficha por especie e idioma (es, en, pt)
   core/                     namespace, dom, icons, utils, storage, export, state, theme-boot,
                             theme, i18n, pwa, router
@@ -24,10 +25,13 @@ js/
   shortcuts.js, main.js     Atajos de teclado y arranque
 image/, thumbs/image/       Fotos originales y miniaturas
 audio/, video/              Audios y vídeos locales (los pósteres de vídeo son <ruta>.jpg)
-map/                        Mapa SVG de Cuba
+map/                        Mapa SVG de Cuba (respaldo sin MapLibre/WebGL)
+vendor/maplibre/            MapLibre GL JS 5.24.2 incluido localmente (JS UMD, CSS y licencia)
 icon/, ads/                 Iconos PWA y logotipo de marca
 games/                      Iconos PNG antiguos sin uso (sustituidos por SVG en línea)
 herramientas/               Validadores, pruebas y utilidades de datos
+.agents/skills/mapcn/       Habilidad mapcn instalada (referencia de diseño del mapa)
+skills-lock.json            Registro de la habilidad instalada y su origen
 ```
 
 Capas de carga en `index.html` (scripts clásicos, el orden importa): datos → core → dominio → componentes → vistas → juegos → arranque. Las fichas de especies no se cargan en `index.html`: las inyecta `js/domain/especies.js` como etiquetas `<script>` clásicas, una por especie e idioma, para que funcionen tanto con `file://` como con la CSP estricta (sin scripts inline ni `fetch` de datos).
@@ -131,6 +135,15 @@ Qué se traduce y qué no:
 - El selector de idioma está en el panel de ajustes (botones `ES`, `EN`, `PT`); guarda la preferencia en `localStorage` (`guatini_idioma` y `guatini-language`) y emite el evento `guatini:idioma-cambiado`, que `main.js` atiende recargando las fichas del nuevo idioma y volviendo a pintar la vista.
 - Los textos de la interfaz están en `js/core/i18n.js` (`G.core.i18n.t(clave, datos)`); se interpolan los marcadores `{nombre}`. El orden de búsqueda es `textos[lang][clave] ?? textos.es[clave] ?? clave`.
 
+## Mapa de distribución
+
+El mapa global (`#/mapa`) se rediseñó siguiendo los patrones de la habilidad **mapcn** (`AnmolSaini16/mapcn`, instalada en `.agents/skills/mapcn/` y registrada en `skills-lock.json`), adaptados a JavaScript y CSS clásicos sin React, Tailwind ni compilación. Los archivos principales son `js/views/mapa.js` (vista, indicadores, filtros, lista y sincronización), `js/components/mapa.js` (MapLibre, capas, clústeres, coropletas, popups, controles y respaldo), `css/components/mapa.css` y `js/domain/geografia.js`. La ficha de cada especie incluye además un mini-mapa interactivo en `#mapa-especie`.
+
+- **MapLibre local**: `vendor/maplibre/` incluye MapLibre GL JS **5.24.2** en formato UMD (`maplibre-gl.js`, `maplibre-gl.css` y `LICENSE.txt`), cargado antes de las capas de la aplicación. No usa CDN, teselas remotas ni estilos externos; el Service Worker precachea el motor y la cartografía para funcionar sin conexión. La CSP permite `worker-src 'self' blob:` porque MapLibre crea su *worker* desde un `blob:` local.
+- **Cartografía vectorial local**: `js/data/mapa.geo.js` define `GUATINI.mapaGeo` con el contorno de Cuba, las 16 provincias (con `La Habana` en lugar de `Ciudad de la Habana`), países vecinos (Haití, Estados Unidos, Bahamas, Jamaica e Islas Caimán), cajas delimitadoras por provincia y de Cuba, y el crédito de **Natural Earth 1:10m** (dominio público). `geografia.js` localiza cada avistamiento en su provincia mediante geometría local con caché, sin red.
+- **Aspecto e información**: cabecera con indicadores de avistamientos, especies, familias y provincias; buscador y filtros de familia, conservación y provincia; coropleta de densidad por provincia (según los filtros que no son de provincia) con tooltip al pasar el cursor y filtrado al hacer clic; marcadores agrupados con los colores de estado de conservación y etiquetas de conteo; tarjeta de popup con foto o marcador sin foto, tipo de medio, fecha, autor, provincia, coordenadas, enlace a la ficha y botón de cierre; controles flotantes de acercar, alejar, centrar en Cuba y pantalla completa (cuando el navegador la permite); indicador de carga y crédito cartográfico.
+- **Lista sincronizada y móvil**: la lista lateral se ordena por cantidad de avistamientos y resume los resultados; al elegir una especie se ajusta la vista a sus puntos (con zoom máximo limitado) y se abre su popup. El diseño se apila en pantallas estrechas, respeta el tema claro/oscuro en vivo y se actualiza al cambiar de idioma. El mapa básico SVG (`map/cu.svg`) queda como respaldo automático si MapLibre o WebGL no están disponibles, con aviso visible y las mismas funciones de filtrado y popup.
+
 ## Editor de aves (Ajustes → Abrir editor)
 
 El editor integrado vive en `js/domain/editor.js` (datos y lógica) y `js/views/editor.js` y `css/views/editor.css` (interfaz). Se abre desde el botón **Abrir editor** del panel de ajustes o directamente en `#/editor`. Permite **agregar, editar, eliminar y restaurar** aves y todo lo que se informa de ellas:
@@ -223,7 +236,7 @@ Todos los iconos de la interfaz son SVG en línea de estilo Material Symbols; no
 
 ## Service Worker y uso sin conexión
 
-- `sw.js` precachea el shell (`APP_SHELL`): HTML, CSS (incluidos los estilos del editor), JS (incluido el editor), mapa, logotipo e iconos PWA con los nombres de caché `guatini-shell-v16` y `guatini-runtime-v16`.
+- `sw.js` precachea el shell (`APP_SHELL`): HTML, CSS (incluidos los estilos del editor y de MapLibre), JS (incluido el editor, MapLibre GL JS y `js/data/mapa.geo.js`), mapa SVG, logotipo e iconos PWA con los nombres de caché `guatini-shell-v17` y `guatini-runtime-v17`. El mapa interactivo y su cartografía local funcionan sin conexión una vez instalado el shell.
 - En tiempo de ejecución se cachean las imágenes visitadas (con límite `MAX_RUNTIME_IMAGES`) y los scripts de fichas de especies (`js/data/especies/<slug>.<idioma>.js`), que se reconocen con `esDatosDeEspecie`. Así las fichas ya visitadas siguen disponibles sin conexión.
 - La descarga de paquetes offline por especie (`pwa.js` + mensajes al SW) solo acepta medios locales del mismo origen (fotos, audio y vídeo) y guarda cada paquete en una caché `guatini-species-<id>-…`.
 - Si cambias cualquier archivo incluido en `APP_SHELL`, sube el número de versión en `const CACHE = "guatini-shell-vN"` y `const RUNTIME_CACHE = "guatini-runtime-vN"` para invalidar las cachés antiguas.
@@ -234,7 +247,7 @@ Todos los iconos de la interfaz son SVG en línea de estilo Material Symbols; no
 `index.html` incluye una CSP estricta:
 
 ```
-default-src 'self' file:; script-src 'self' file:; worker-src 'self';
+default-src 'self' file:; script-src 'self' file:; worker-src 'self' blob:;
 style-src 'self' 'unsafe-inline' file:;
 img-src 'self' data: file: blob: https:;
 media-src 'self' file: blob: https:;
@@ -243,7 +256,7 @@ font-src 'self' file:; connect-src 'self';
 object-src 'none'; base-uri 'none'; form-action 'none'
 ```
 
-No hay scripts inline (el tema inicial se aplica desde `js/core/theme-boot.js`), y las fichas de especies se cargan con etiquetas `<script src>` clásicas para no necesitar `fetch` ni `eval`. Los estilos inline permitidos por `style-src` se usan solo para variables CSS de color de estado y el texto de `<noscript>`.
+No hay scripts inline (el tema inicial se aplica desde `js/core/theme-boot.js`), y las fichas de especies se cargan con etiquetas `<script src>` clásicas para no necesitar `fetch` ni `eval`. Los estilos inline permitidos por `style-src` se usan solo para variables CSS de color de estado y el texto de `<noscript>`. `worker-src 'self' blob:` permite el *worker* local que crea MapLibre GL JS a partir de un `blob:`; no se carga código ni cartografía remotos, y todo sigue funcionando desde `file://`.
 
 ## Herramientas de `herramientas/`
 
@@ -253,7 +266,7 @@ Solo requieren Python 3; `make_thumbs.py` necesita además Pillow.
 | --- | --- |
 | `validar_datos.py` | Comprueba la cabecera (sin fichas ni textos de especies), la existencia de cada archivo por idioma, la estructura de las fichas, los atributos canónicos (clave, nombre e icono), la coherencia de medios/taxonomía/científico entre idiomas, los archivos locales y las URLs externas, y que los iconos existan en `icons.js`. `python herramientas/validar_datos.py` |
 | `validar_sitio.py` | Valida `index.html` (`lang`, `<main>`, ids únicos, `alt`, referencias locales, CSP sin scripts inline) y llama al validador de datos. `python herramientas/validar_sitio.py` |
-| `test_sitio.py` | Pruebas `unittest` del sitio: PWA, i18n es/en/pt, CSP, exportación, aprendizaje, datos por especie/idioma, medios externos, iconos SVG sin emojis, características, editor de aves (infraestructura, dominio, formulario, exportación/importación, marcadores sin fotos) y caché offline. `python herramientas/test_sitio.py` |
+| `test_sitio.py` | Pruebas `unittest` del sitio: PWA, i18n es/en/pt, CSP, exportación, aprendizaje, datos por especie/idioma, medios externos, iconos SVG sin emojis, características, editor de aves (infraestructura, dominio, formulario, exportación/importación, marcadores sin fotos), mapa (MapLibre local, cartografía Natural Earth, dominio geográfico, componente/vista, respaldo, i18n e iconos) y caché offline v17. `python herramientas/test_sitio.py` |
 | `make_thumbs.py` | Genera las miniaturas de `image/` en `thumbs/image/` (máximo 520 px). `python herramientas/make_thumbs.py` |
 | `build_data.py` | Importador legado desde la base SQLite de Guatini v1.0 (`main.db`). Genera la cabecera y las fichas en español; conserva y referencia las fichas `en`/`pt` existentes. Opciones: `--db`, `--output`, `--dry-run`. `python herramientas/build_data.py --dry-run` |
 
@@ -266,3 +279,5 @@ Solo requieren Python 3; `make_thumbs.py` necesita además Pillow.
 ## Créditos
 
 Proyecto Guatiní (CUJAE). Fotos, audios y vídeos: Nils Navarro Pacheco, Juan Carlos Sepúlveda Peña e Internet; las licencias y autorías de cada medio figuran en la propia ficha.
+
+Mapa: cartografía de **Natural Earth** 1:10m (dominio público, <https://www.naturalearthdata.com/>), incluida localmente en `js/data/mapa.geo.js`; motor **MapLibre GL JS 5.24.2** (licencia BSD-3-Clause en `vendor/maplibre/LICENSE.txt`); patrones de diseño adaptados de la habilidad **mapcn** de Anmol Saini (`AnmolSaini16/mapcn`).

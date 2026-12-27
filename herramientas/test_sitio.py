@@ -104,7 +104,7 @@ class PruebasGuatini(unittest.TestCase):
         csp = m.group(1)
         self.assertIn("default-src 'self' file:", csp)
         self.assertIn("script-src 'self' file:", csp)
-        self.assertIn("worker-src 'self'", csp)
+        self.assertIn("worker-src 'self' blob:", csp)
         self.assertIn("connect-src 'self'", csp)
         self.assertIn("frame-src https://www.youtube-nocookie.com", csp)
         self.assertIn("https://player.vimeo.com", csp)
@@ -398,8 +398,194 @@ class PruebasGuatini(unittest.TestCase):
         sw = _leer("sw.js")
         for ruta in ("./css/views/editor.css", "./js/domain/editor.js", "./js/views/editor.js"):
             self.assertIn(ruta, sw)
-        self.assertIn('"guatini-shell-v16"', sw)
-        self.assertIn('"guatini-runtime-v16"', sw)
+        self.assertIn('"guatini-shell-v17"', sw)
+        self.assertIn('"guatini-runtime-v17"', sw)
+
+    def test_mapa_maplibre_local_y_csp(self):
+        html = _leer("index.html")
+        self.assertIn('href="vendor/maplibre/maplibre-gl.css"', html)
+        self.assertIn('src="js/data/mapa.geo.js"', html)
+        self.assertIn('src="vendor/maplibre/maplibre-gl.js"', html)
+        self.assertLess(
+            html.index('src="js/data/mapa.geo.js"'),
+            html.index('src="vendor/maplibre/maplibre-gl.js"'),
+        )
+        self.assertLess(
+            html.index('src="vendor/maplibre/maplibre-gl.js"'),
+            html.index('src="js/core/namespace.js"'),
+        )
+        css = _leer("vendor/maplibre/maplibre-gl.css")
+        self.assertIn(".maplibregl-map", css)
+        vendor = _leer("vendor/maplibre/maplibre-gl.js")
+        self.assertIn("maplibregl", vendor)
+        self.assertIn("5.24.2", vendor)
+        self.assertTrue((ROOT / "vendor/maplibre/LICENSE.txt").is_file())
+        self.assertNotIn("unpkg.com", html)
+        self.assertNotIn("cdn.jsdelivr.net", html)
+
+    def test_mapa_cartografia_local_natural_earth(self):
+        bruto = _leer("js/data/mapa.geo.js")
+        self.assertIn("Natural Earth", bruto)
+        self.assertEqual(
+            set(re.findall(r"https?://[^\"\s]+", bruto)),
+            {"https://www.naturalearthdata.com/"},
+        )
+        self.assertNotIn("tile.openstreetmap", bruto)
+        self.assertNotIn("mapbox://", bruto)
+        cuerpo = bruto[bruto.index("GUATINI.mapaGeo"):].split("=", 1)[1].strip()
+        datos = json.loads(cuerpo.rstrip(";"))
+        self.assertEqual(datos["fuente"], "Natural Earth 1:10m (dominio público)")
+        self.assertEqual(len(datos["cuba"]["features"]), 1)
+        self.assertEqual(len(datos["vecinos"]["features"]), 5)
+        provincias = datos["provincias"]["features"]
+        self.assertEqual(len(provincias), 16)
+        nombres = {f["properties"]["nombre"] for f in provincias}
+        self.assertIn("La Habana", nombres)
+        self.assertNotIn("Ciudad de la Habana", nombres)
+        self.assertEqual(set(datos["bboxes"]), nombres)
+        for nombre, bbox in datos["bboxes"].items():
+            self.assertEqual(len(bbox), 4, nombre)
+            self.assertLess(bbox[0], bbox[2], nombre)
+            self.assertLess(bbox[1], bbox[3], nombre)
+            self.assertAlmostEqual(bbox[0], min(p[0] for p in self._puntos_geometria(
+                next(f for f in provincias if f["properties"]["nombre"] == nombre)["geometry"])), 2)
+        for coleccion in ("cuba", "vecinos", "provincias"):
+            for feature in datos[coleccion]["features"]:
+                self.assertIn(feature["geometry"]["type"], ("Polygon", "MultiPolygon"))
+        lon0, lat0, lon1, lat1 = datos["cubaBbox"]
+        self.assertLess(lon0, lon1)
+        self.assertLess(lat0, lat1)
+        self.assertTrue(-86 <= lon0 <= -84)
+        self.assertTrue(-74 <= lon1 <= -73)
+
+    @staticmethod
+    def _puntos_geometria(geom):
+        def aplanar(valor):
+            if isinstance(valor[0], (int, float)):
+                return [valor]
+            salida = []
+            for parte in valor:
+                salida.extend(aplanar(parte))
+            return salida
+        return aplanar(geom["coordinates"])
+
+    def test_mapa_dominio_geografia(self):
+        geo = _leer("js/domain/geografia.js")
+        for pieza in (
+            "GUATINI.mapaGeo",
+            "function provinciaDe",
+            "function provincias",
+            "function bboxDeProvincia",
+            "function bboxDeCuba",
+            "function avistamientosGlobales",
+            "cacheProvincias",
+            "provincia: provinciaDe(m.lon, m.lat)",
+            "G.domain.geografia = {",
+        ):
+            self.assertIn(pieza, geo, f"Falta en geografia.js: {pieza}")
+
+    def test_mapa_componente_maplibre_estilo_mapcn(self):
+        comp = _leer("js/components/mapa.js")
+        for pieza in (
+            "window.maplibregl.Map",
+            "window.maplibregl.Popup",
+            "window.maplibregl.Marker",
+            "cluster: true",
+            "clusterRadius",
+            "clusterMaxZoom",
+            "fill-opacity",
+            "mapa-cluster-etiqueta",
+            "data-mapa-tooltip",
+            "mapa-popup-card",
+            "data-mapa-accion",
+            "data-mapa-cerrar",
+            "requestFullscreen",
+            "fullscreenchange",
+            "MutationObserver",
+            "ResizeObserver",
+            "function iniciarFallback",
+            "mapFallbackNotice",
+            "guatini:antes-de-vista",
+            "maxBounds",
+        ):
+            self.assertIn(pieza, comp, f"Falta en el componente del mapa: {pieza}")
+        self.assertNotIn("__mapaDebug", comp)
+        view = _leer("js/views/mapa.js")
+        for pieza in (
+            "mapa.montar",
+            "kpi-avistamientos",
+            "kpi-especies",
+            "kpi-familias",
+            "kpi-provincias",
+            "#map-buscar",
+            "#map-familia",
+            "#map-estado",
+            "#map-provincia",
+            "mapa-especie-item",
+            "mapa-vacio",
+            "irAProvincia",
+            "irAPuntos",
+            "centrarEnCuba",
+            "alSeleccionarPunto",
+            "mapa-sin-provincias",
+        ):
+            self.assertIn(pieza, view, f"Falta en la vista del mapa: {pieza}")
+        css = _leer("css/components/mapa.css")
+        for pieza in (
+            ".mapa-vista",
+            ".mapa-kpis",
+            ".mapa-layout",
+            ".mapa-controles",
+            ".mapa-control",
+            ".mapa-cluster-etiqueta",
+            ".mapa-tooltip",
+            ".mapa-popup-card",
+            ".mapa-fallback",
+            ".mapa-especie",
+            ".mapa-sin-provincias",
+            ".mapa-popup-abajo",
+            ".mapa-popup-centrado",
+            ".popup-sin-foto",
+            "@media",
+        ):
+            self.assertIn(pieza, css, f"Falta en mapa.css: {pieza}")
+        self.assertNotIn("http://", css)
+        especie = _leer("js/views/especie.js")
+        self.assertIn('id="mapa-especie"', especie)
+        self.assertIn("mapa.montar(contMapa", especie)
+        self.assertIn('modo: "especie"', especie)
+        router = _leer("js/core/router.js")
+        self.assertIn('document.dispatchEvent(new CustomEvent("guatini:antes-de-vista"))', router)
+        self.assertIn('document.addEventListener("guatini:antes-de-vista", destruirTodos)', comp)
+
+    def test_mapa_i18n_e_iconos(self):
+        i18n = _leer("js/core/i18n.js")
+        for clave in (
+            "mapTitle", "mapHint", "mapSearch", "mapProvince", "mapAllProvinces",
+            "mapClearFilters", "mapSightingsStat", "mapSpeciesStat", "mapFamiliesStat",
+            "mapProvincesStat", "mapSpeciesList", "mapNoResults", "mapNoResultsHint",
+            "mapConservationLegend", "mapDensityLegend", "mapDensityLow", "mapDensityHigh",
+            "mapProvinceClickHint", "mapResetView", "mapZoomIn", "mapZoomOut",
+            "mapFullscreen", "mapExitFullscreen", "mapLoading", "mapClose",
+            "mapCoordinates", "mapTypePhoto", "mapTypeAudio", "mapTypeVideo",
+            "mapCredit", "mapShowingCount", "mapSelectProvince", "mapAll", "mapListHint",
+            "mapFallbackNotice", "mapAlt", "allSightings",
+        ):
+            self.assertEqual(i18n.count(clave + ":"), 3, f"La clave {clave} debe existir en es, en y pt")
+        icons = _leer("js/core/icons.js")
+        for nombre in ("acercar", "alejar", "centrar", "pantalla", "contraer"):
+            self.assertIn(f'"{nombre}": {{ vb:', icons, f"Falta el icono SVG del mapa: {nombre}")
+
+    def test_mapa_sw_v17_y_recursos_offline(self):
+        sw = _leer("sw.js")
+        self.assertIn('"guatini-shell-v17"', sw)
+        self.assertIn('"guatini-runtime-v17"', sw)
+        for ruta in (
+            "./vendor/maplibre/maplibre-gl.css",
+            "./vendor/maplibre/maplibre-gl.js",
+            "./js/data/mapa.geo.js",
+        ):
+            self.assertIn(f'"{ruta}"', sw, f"APP_SHELL debe precachear {ruta}")
 
 
 if __name__ == "__main__":

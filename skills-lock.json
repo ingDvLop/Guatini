@@ -1,0 +1,13 @@
+{
+  "skills": {
+    "mapcn": {
+      "commit": "57b6d866060048050dfe17a72eb0a74b8e18ed09",
+      "computedHash": "9db746899d522c539f957b0f024c402be4b0dfc1639fac47aa893623a6e77b67",
+      "installMode": "copy",
+      "skillPath": "skills/mapcn/SKILL.md",
+      "source": "AnmolSaini16/mapcn",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

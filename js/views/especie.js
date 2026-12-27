@@ -321,7 +321,7 @@
 
           ${puntos.length ? `<div class="panel revelar">
             <h3 class="panel-titulo">${ico("mapa")}<span>${esc(ti("foundWhere"))}</span></h3>
-            ${mapa.html(puntos)}
+            <div id="mapa-especie" class="mapa-especie"></div>
             <div class="creditos creditos-mapa">${puntos.length} ${esc(ti("sightings"))} · <kbd class="kbd-ico">${ico("atras")}</kbd> <kbd class="kbd-ico">${ico("adelante")}</kbd> ${esc(ti("browsePhotos"))}</div>
           </div>` : ""}
         </div>
@@ -336,6 +336,17 @@
       })
     );
     $("#foto-principal")?.addEventListener("click", abrirLightbox);
+    if (puntos.length) {
+      const contMapa = $("#mapa-especie");
+      if (contMapa) {
+        mapa.montar(contMapa, {
+          modo: "especie",
+          agrupar: false,
+          pantalla: false,
+          puntos,
+        });
+      }
+    }
   }
 
   G.views.especie = vistaEspecie;

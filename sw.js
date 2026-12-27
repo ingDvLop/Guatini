@@ -1,5 +1,5 @@
-const CACHE = "guatini-shell-v16";
-const RUNTIME_CACHE = "guatini-runtime-v16";
+const CACHE = "guatini-shell-v17";
+const RUNTIME_CACHE = "guatini-runtime-v17";
 const SPECIES_CACHE_PREFIX = "guatini-species-";
 const MAX_RUNTIME_IMAGES = 160;
 const APP_SHELL = [
@@ -22,6 +22,7 @@ const APP_SHELL = [
   "./css/components/forms.css",
   "./css/components/player.css",
   "./css/components/mapa.css",
+  "./vendor/maplibre/maplibre-gl.css",
   "./css/components/media.css",
   "./css/components/games.css",
   "./css/components/feedback.css",
@@ -30,6 +31,8 @@ const APP_SHELL = [
   "./css/views/editor.css",
   "./js/core/theme-boot.js",
   "./js/data/guatini.data.js",
+  "./js/data/mapa.geo.js",
+  "./vendor/maplibre/maplibre-gl.js",
   "./js/core/namespace.js",
   "./js/core/dom.js",
   "./js/core/icons.js",

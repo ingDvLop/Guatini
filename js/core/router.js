@@ -31,6 +31,8 @@
     // Una ruta desconocida muestra la vista 404, no la portada.
     const vista = rutas[ruta] || (ruta ? rutas["404"] : rutas[""]) || rutas[""];
     if (!vista) return;
+    // Permite que componentes con recursos vivos (por ejemplo MapLibre) se liberen antes de repintar.
+    document.dispatchEvent(new CustomEvent("guatini:antes-de-vista"));
     vista(param);
     // Las vistas que personalizan el título (ficha, editor y 404) lo fijan ellas mismas.
     if (ruta !== "especie" && ruta !== "editor" && ruta !== "404" && rutas[ruta]) {

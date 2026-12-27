@@ -9,7 +9,7 @@
   <meta name="theme-color" content="#0f4281">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icon/app-192.png">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; worker-src 'self'; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file: blob: https:; media-src 'self' file: blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; font-src 'self' file:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' file:; script-src 'self' file:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' file:; img-src 'self' data: file: blob: https:; media-src 'self' file: blob: https:; frame-src https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com; font-src 'self' file:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="icon" href="Icon.ico">
 
   <!-- Tema antes del primer render; archivo externo para permitir CSP estricta -->
@@ -21,6 +21,7 @@
   <link rel="stylesheet" href="css/base/iconos.css">
   <link rel="stylesheet" href="css/base/tipografia.css">
   <link rel="stylesheet" href="css/base/movimiento.css">
+  <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
   <link rel="stylesheet" href="css/layout/shell.css">
   <link rel="stylesheet" href="css/layout/hero.css">
   <link rel="stylesheet" href="css/components/buttons.css">
@@ -115,6 +116,8 @@
     Las fichas de especies se cargan aparte, por idioma, desde js/data/especies/.
   -->
   <script src="js/data/guatini.data.js"></script>
+  <script src="js/data/mapa.geo.js"></script>
+  <script src="vendor/maplibre/maplibre-gl.js"></script>
 
   <script src="js/core/namespace.js"></script>
   <script src="js/core/dom.js"></script>
