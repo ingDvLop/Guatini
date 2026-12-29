@@ -34,11 +34,11 @@
       const construido = slots.map(s => s.tipo === "espacio" ? " " : s.valor).join("");
       const ok = norm(construido) === norm(nombre);
       const pistas = pistasUsadas();
-      resolver(
-        ok,
-        ok ? Math.max(4, 10 - 2 * pistas) : 0,
-        ok && pistas ? ` (con ${pistas} pista${pistas > 1 ? "s" : ""})` : ""
-      );
+      const t = G.core.i18n.t;
+      const extra = ok && pistas
+        ? " " + t(pistas === 1 ? "withHintsOne" : "withHintsMany", { n: pistas })
+        : "";
+      resolver(ok, ok ? Math.max(4, 10 - 2 * pistas) : 0, extra);
     };
 
     function render() {

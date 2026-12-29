@@ -62,10 +62,12 @@
 #btn-arriba {
   position: fixed; right: calc(var(--marco) + 1rem); bottom: calc(var(--marco) + 1rem); z-index: 90;
   width: 44px; height: 44px; border-radius: 50%; border: none;
-  background: var(--primario); color: #fff; font-size: 1.2rem; cursor: pointer;
+  background: var(--primario); color: #fff; cursor: pointer;
+  display: grid; place-items: center; padding: 0;
   opacity: 0; pointer-events: none; transform: translateY(10px);
   transition: .25s; box-shadow: var(--sombra);
 }
+#btn-arriba .ico { width: 22px; height: 22px; vertical-align: 0; }
 #btn-arriba.ver { opacity: 1; pointer-events: auto; transform: none; }
 
 /* Panel de ajustes */
@@ -79,7 +81,8 @@
 [data-tema="oscuro"] .panel-ajustes { box-shadow: 0 18px 50px rgba(0,0,0,.55); }
 .panel-ajustes[aria-hidden="false"] { opacity: 1; visibility: visible; transform: none; }
 .ajustes-cabecera { display:flex; align-items:center; justify-content:space-between; padding:.15rem .15rem .65rem; }
-.btn-cerrar { width:34px;height:34px;border:0;border-radius:50%;background:var(--bg);color:var(--texto);font-size:1.35rem;cursor:pointer; }
+.btn-cerrar { width:34px;height:34px;border:0;border-radius:50%;background:var(--bg);color:var(--texto);cursor:pointer; display:grid;place-items:center;padding:0; }
+.btn-cerrar .ico { width:20px;height:20px;vertical-align:0; }
 .ajuste-opcion { display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.8rem .15rem;border-top:1px solid var(--borde); }
 .ajuste-opcion small { display:block;color:var(--suave);margin-top:.15rem;font-size:.75rem; }
 .segmented { display:flex;padding:3px;border-radius:10px;background:var(--bg);border:1px solid var(--borde); }

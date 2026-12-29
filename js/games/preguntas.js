@@ -9,6 +9,7 @@
 
   const { $, $$, esc } = G.core.dom;
   const { thumb, norm, pickRandom, desordenar } = G.core.utils;
+  const { icono: ico } = G.core.icons;
   const esp = G.domain.especies;
   const { player } = G.components;
 
@@ -69,7 +70,7 @@
       correcta,
       html: `<div class="pregunta">${esc(ti("listenQuestion"))}</div>
         ${player.html(correcta.sonidos[0].ruta, 'data-inicio="' + AUDIO_DELAY / 1000 + '"')}
-        <p class="tecla">⏱ ${esc(ti("omitHint"))}</p>
+        <p class="tecla">${ico("cronometro")}<span>${esc(ti("omitHint"))}</span></p>
         <input class="resp-input" id="resp" type="text" maxlength="80" placeholder="${esc(ti("typeBird"))}" autocomplete="off">
         <div class="sugerencias" id="sugerencias"></div>
         <div class="acciones-juego"><button class="btn" id="btn-responder">${esc(ti("answerButton"))}</button></div>`,
@@ -105,7 +106,7 @@
           input.disabled = true;
           $("#btn-responder", caja).disabled = true;
           sug.style.display = "none";
-          resolver(ok, 10, ok ? "" : `<br>Escribiste: ${esc(valor)}`);
+          resolver(ok, 10, ok ? "" : `<br>${esc(ti("youWrote", { texto: valor }))}`);
         });
       },
     };
@@ -123,7 +124,7 @@
         <div class="pregunta">${esc(ti("buildName"))}</div>
         <div class="letras-slots" id="slots"></div>
         <div class="letras-fichas" id="fichas"></div>
-        <div class="acciones-juego"><button class="btn sec prim" id="btn-pista">💡 ${esc(ti("hint"))}</button></div>`,
+        <div class="acciones-juego"><button class="btn sec prim" id="btn-pista">${ico("idea")}<span>${esc(ti("hint"))}</span></button></div>`,
       conectar(contenedor, caja, resolver) {
         G.games.letras.montar(caja, correcta.nombre, resolver);
       },
@@ -136,6 +137,8 @@
     return generadores[n - 1]();
   }
 
+  /* ---------- Modo de aprendizaje (claves canónicas traducidas) ---------- */
+
   const CAMPOS_APRENDIZAJE = {
     taxonomia: [
       { campo: "orden", pregunta: "learningOrderQuestion", explicacion: "learningOrderExplanation" },
@@ -143,27 +146,29 @@
       { campo: "genero", pregunta: "learningGenusQuestion", explicacion: "learningGenusExplanation" },
     ],
     conservacion: [
-      { categoria: "Conservación", pregunta: "learningConservationQuestion", explicacion: "learningConservationExplanation" },
+      { categoria: "conservacion", pregunta: "learningConservationQuestion", explicacion: "learningConservationExplanation" },
     ],
     habitat: [
-      { categoria: "Habitat", pregunta: "learningHabitatQuestion", explicacion: "learningHabitatExplanation" },
+      { categoria: "habitat", pregunta: "learningHabitatQuestion", explicacion: "learningHabitatExplanation" },
     ],
     dieta: [
-      { categoria: "Dieta", pregunta: "learningDietQuestion", explicacion: "learningDietExplanation" },
+      { categoria: "dieta", pregunta: "learningDietQuestion", explicacion: "learningDietExplanation" },
     ],
     endemismo: [
-      { categoria: "Endemismo", pregunta: "learningEndemismQuestion", explicacion: "learningEndemismExplanation" },
+      { categoria: "endemismo", pregunta: "learningEndemismQuestion", explicacion: "learningEndemismExplanation" },
     ],
   };
 
+  /** Claves canónicas de los valores que la especie tiene en ese campo. */
   function valoresCampo(especie, campo) {
     if (campo.campo) return especie.taxonomia?.[campo.campo] ? [especie.taxonomia[campo.campo]] : [];
-    return (especie.atributos[campo.categoria] || []).map(atributo => atributo.nombre).filter(Boolean);
+    return (especie.atributos[campo.categoria] || []).map(atributo => atributo.clave).filter(Boolean);
   }
 
+  /** Claves posibles del campo: taxones presentes o todas las opciones del filtro. */
   function bancoCampo(campo) {
     if (campo.campo) return [...new Set(esp.todas().flatMap(ave => valoresCampo(ave, campo)))];
-    return [...new Set((esp.filtros()[campo.categoria] || []).map(valor => valor.nombre).filter(Boolean))];
+    return [...new Set(esp.opciones(campo.categoria).map(opcion => opcion.clave).filter(Boolean))];
   }
 
   function crearAprendizaje({ tema = "general", dificultad = "media" } = {}) {
@@ -189,24 +194,27 @@
       respuesta,
       ...distractores.slice(0, cantidad - 1),
     ]);
-    const textoCorrecto = campo.campo
-      ? respuesta
-      : correctas.join(", ");
+
+    // Los taxones ya están en su forma definitiva; los atributos se traducen
+    // con el nombre localizado de la opción del filtro.
+    const nombreDe = clave => campo.campo ? clave : esp.nombreOpcion(campo.categoria, clave);
+    const respuestaNombre = nombreDe(respuesta);
+    const textoCorrecto = campo.campo ? respuesta : correctas.map(nombreDe).join(", ");
     const explicacion = campo.campo
-      ? `${ti(campo.explicacion)} ${respuesta}${especie.taxonomia.orden && campo.campo !== "orden" ? ` (${especie.taxonomia.orden})` : ""}.`
+      ? `${ti(campo.explicacion)} ${respuestaNombre}${especie.taxonomia.orden && campo.campo !== "orden" ? ` (${especie.taxonomia.orden})` : ""}.`
       : `${ti(campo.explicacion)} ${textoCorrecto}.`;
-    const pista = `${ti("learningHintStarts")} ${respuesta.charAt(0)}…`;
+    const pista = `${ti("learningHintStarts")} ${respuestaNombre.charAt(0)}…`;
 
     return {
       correcta: {
-        nombre: respuesta,
-        cientifico: especie.cientifico || null,
+        nombre: respuestaNombre,
+        cientifico: null,
       },
       explicacion,
       pista,
       html: `<div class="pregunta">${esc(ti(campo.pregunta))} <b>${esc(especie.nombre)}</b>?</div>
         <div class="opciones">${opciones.map((opcion, indice) =>
-          `<button class="opcion" data-c="${norm(opcion) === norm(respuesta) ? 1 : 0}" data-idx="${indice}">${esc(opcion)}</button>`
+          `<button class="opcion" data-c="${opcion === respuesta ? 1 : 0}" data-idx="${indice}">${esc(nombreDe(opcion))}</button>`
         ).join("")}</div>`,
       conectar: (contenedor, caja, resolver) => conectarOpciones(contenedor, resolver),
     };

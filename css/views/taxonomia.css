@@ -7,8 +7,8 @@
   display: flex; gap: .5rem; align-items: center; list-style: none; border-radius: 12px;
 }
 .taxo summary::-webkit-details-marker { display: none; }
-.taxo summary::before { content: "▸"; transition: .15s; color: var(--acento); font-size: .9rem; }
-.taxo details[open] > summary::before { transform: rotate(90deg); }
+.taxo-flecha { width: 18px; height: 18px; color: var(--acento); transition: transform .15s; vertical-align: 0; }
+.taxo details[open] > summary .taxo-flecha { transform: rotate(90deg); }
 .taxo details[open] > summary { border-bottom: 1px solid var(--borde); border-radius: 12px 12px 0 0; }
 .taxo .taxo-cuerpo { padding: .7rem 1rem 1rem; }
 .taxo .nivel2 { margin: .5rem 0; }

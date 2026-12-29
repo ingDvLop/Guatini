@@ -1,36 +1,16 @@
 /* ============================================================
    Tema claro/oscuro.
    El <head> aplica el tema guardado antes del primer render para
-   evitar destellos; este módulo gestiona el botón y la persistencia.
+   evitar destellos; el selector de tema vive en el panel de ajustes
+   (lo conecta i18n.js) y aquí solo se garantiza el valor inicial.
    ============================================================ */
 (function (G) {
   "use strict";
 
-  const { $ } = G.core.dom;
-  const { getTema, setTema } = G.core.storage;
-
-  let boton = null;
-
-  function pintarIcono() {
-    if (!boton) return;
-    boton.textContent = document.documentElement.dataset.tema === "oscuro" ? "☀️" : "🌙";
-  }
-
-  function alternar() {
-    const nuevo = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
-    document.documentElement.dataset.tema = nuevo;
-    setTema(nuevo);
-    pintarIcono();
-  }
-
   function init() {
     if (!document.documentElement.dataset.tema) {
-      document.documentElement.dataset.tema = getTema();
+      document.documentElement.dataset.tema = G.core.storage.getTema();
     }
-    boton = $("#btn-tema");
-    if (!boton) return;
-    boton.addEventListener("click", alternar);
-    pintarIcono();
   }
 
   G.core.theme = { init };

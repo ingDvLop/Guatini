@@ -27,9 +27,14 @@
       const img = e.target;
       if (!esImagen(img)) return;
       const respaldo = img.dataset.fallback;
-      if (!respaldo || img.dataset.fallbackAplicado === "1") return;
-      img.dataset.fallbackAplicado = "1";
-      img.src = respaldo;
+      if (respaldo && img.dataset.fallbackAplicado !== "1") {
+        img.dataset.fallbackAplicado = "1";
+        img.src = respaldo;
+        return;
+      }
+      // Sin respaldo (p. ej. una foto externa caída): se marca para que la
+      // tarjeta deje de mostrar el brillo de carga.
+      img.classList.add("rota");
     }, true);
   }
 

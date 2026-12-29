@@ -7,6 +7,7 @@
   const { esc, app } = G.core.dom;
   const { norm } = G.core.utils;
   const { getSesion, removeSesion } = G.core.storage;
+  const { icono } = G.core.icons;
   const esp = G.domain.especies;
 
   function vistaTaxonomia() {
@@ -18,6 +19,7 @@
 
     const ordenes = esp.arbolTaxonomico();
     const ti = G.core.i18n.t;
+    const flecha = icono("chevron", { clase: "taxo-flecha" });
 
     let html = `<h1>${esc(ti("taxonomy"))}</h1>
       <p class="cientifico" style="margin-top:-.4rem">${esc(ti("taxonomyHint"))}</p>
@@ -29,7 +31,8 @@
         .reduce((acc, familia) => acc + Object.values(familia).reduce((b, lista) => b + lista.length, 0), 0);
       const open = abrir && norm(orden) === norm(abrir) ? "open" : "";
 
-      html += `<details class="revelar" ${open}><summary>${esc(orden)} <span class="mini-chip">${totalOrden} ${esc(ti("species"))}</span></summary><div class="taxo-cuerpo">`;
+      const etiquetaTotal = totalOrden === 1 ? ti("speciesOne") : ti("species");
+      html += `<details class="revelar" ${open}><summary>${flecha}<span>${esc(orden)}</span> <span class="mini-chip">${totalOrden} ${esc(etiquetaTotal)}</span></summary><div class="taxo-cuerpo">`;
 
       for (const familia of Object.keys(familias).sort()) {
         const generos = familias[familia];

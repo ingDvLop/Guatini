@@ -15,15 +15,35 @@
     return window.matchMedia("(display-mode: standalone)").matches || Boolean(navigator.standalone);
   }
 
+  /** Medios locales de una especie (los enlaces externos no se guardan offline). */
+  function localesDeEspecie(sp) {
+    const { esExterna } = G.core.utils;
+    const local = item => item && item.ruta && !esExterna(item.ruta);
+    return {
+      fotos: (sp.fotos || []).filter(local),
+      sonidos: (sp.sonidos || []).filter(local),
+      videos: (sp.videos || []).filter(local),
+    };
+  }
+
+  /** Cuenta cuántos medios locales tiene una especie (para la ficha). */
+  function contarLocales(sp) {
+    const locales = localesDeEspecie(sp || {});
+    return {
+      fotos: locales.fotos.length,
+      audio: locales.sonidos.length,
+      video: locales.videos.length,
+    };
+  }
+
   function recursosDeEspecie(sp) {
-    const fotos = sp.fotos.flatMap(f => [
-      G.core.utils.asset(f.ruta),
-      G.core.utils.thumb(f.ruta)
-    ]);
-    const sonidos = sp.sonidos.map(s => G.core.utils.asset(s.ruta));
-    const videos = sp.videos.flatMap(v => [
-      G.core.utils.asset(v.ruta),
-      G.core.utils.asset(v.ruta + ".jpg")
+    const { asset, thumb } = G.core.utils;
+    const locales = localesDeEspecie(sp);
+    const fotos = locales.fotos.flatMap(f => [asset(f.ruta), thumb(f.ruta)]);
+    const sonidos = locales.sonidos.map(s => asset(s.ruta));
+    const videos = locales.videos.flatMap(v => [
+      asset(v.ruta),
+      ...(v.poster ? [asset(v.poster)] : [])
     ]);
     return {
       fotos: [...new Set(fotos)].map(url => ({ url, categoria: "fotos" })),
@@ -199,6 +219,7 @@
     estimarEspecie,
     guardarEspecie,
     quitarEspecie,
-    paquetesGuardados
+    paquetesGuardados,
+    contarLocales
   };
 })(window.Guatini);

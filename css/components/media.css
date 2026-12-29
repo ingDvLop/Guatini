@@ -1,8 +1,25 @@
 /* ============================================================
-   Medios: créditos, vídeo y visor ampliado (lightbox).
+   Medios: créditos, vídeo (local o incrustado) y visor ampliado.
    ============================================================ */
-.creditos { font-size: .72rem; color: var(--suave); margin-top: .35rem; }
-.video-item video { width: 100%; border-radius: 10px; background: #000; }
+.creditos {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .3rem;
+  font-size: .72rem; color: var(--suave); margin-top: .35rem;
+}
+.credito { display: inline-flex; align-items: center; gap: .25rem; }
+.credito .ico { width: 14px; height: 14px; vertical-align: 0; }
+.credito-sep { opacity: .55; }
+.credito-externo { color: var(--primario); font-weight: 600; }
+
+.video-item video { width: 100%; display: block; border-radius: 10px; background: #000; }
+.video-marco {
+  position: relative; aspect-ratio: 16 / 9; border-radius: 10px;
+  overflow: hidden; background: #000;
+}
+.video-marco iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.video-enlace { margin: .55rem 0 0; font-size: .85rem; font-weight: 600; }
+.video-enlace a:not(.btn) { display: inline-flex; align-items: center; gap: .3rem; }
+.video-enlace .ico { width: 16px; height: 16px; vertical-align: 0; }
+.video-enlace .btn { padding: .45rem .9rem; font-size: .85rem; }
 
 .lightbox {
   position: fixed; inset: 0; z-index: 100;

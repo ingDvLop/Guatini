@@ -1,5 +1,6 @@
 /* ============================================================
    Formularios: barra de filtros, buscador y entradas de texto.
+   Cada filtro lleva su icono SVG y su etiqueta accesible.
    ============================================================ */
 .toolbar {
   position: sticky; top: calc(var(--alto-topbar-real, var(--alto-topbar)) + .45rem); z-index: 30;
@@ -8,16 +9,28 @@
   border: 1px solid var(--borde); border-radius: var(--r);
   padding: .7rem .9rem; margin: 1.1rem 0 .2rem; box-shadow: var(--sombra);
 }
+.filtro-campo {
+  display: flex; align-items: center; gap: .35rem; min-width: 0;
+  background: var(--card); border: 1px solid var(--borde); border-radius: 10px;
+  padding-left: .55rem; transition: border-color .15s, box-shadow .15s;
+}
+.filtro-campo:focus-within { border-color: var(--primario); box-shadow: 0 0 0 2px rgba(15, 66, 129, .18); }
+.filtro-buscar { flex: 1 1 230px; }
+.filtro-ico { display: inline-flex; align-items: center; color: var(--suave); flex: 0 0 auto; }
+.filtro-ico .ico { width: 18px; height: 18px; vertical-align: 0; }
 .toolbar input[type="search"] {
-  flex: 1 1 230px; padding: .55rem .9rem; border: 1px solid var(--borde);
-  border-radius: 10px; font-size: .95rem; background: var(--card); color: var(--texto);
+  flex: 1 1 auto; width: 100%; min-width: 0; padding: .55rem .8rem .55rem .1rem;
+  border: none; outline: none; background: transparent;
+  font-size: .95rem; color: var(--texto); font-family: inherit;
 }
 .toolbar select {
-  padding: .5rem .55rem; border: 1px solid var(--borde); border-radius: 10px;
-  font-size: .88rem; background: var(--card); color: var(--texto); max-width: 11.5rem;
+  padding: .5rem .55rem .5rem .1rem; border: none; outline: none; background: transparent;
+  font-size: .88rem; color: var(--texto); font-family: inherit; max-width: 11rem; cursor: pointer;
 }
-.toolbar input:focus, .toolbar select:focus { outline: 2px solid var(--primario); border-color: var(--primario); }
-.resumen-filtros { display: flex; align-items: center; gap: .6rem; margin: .8rem .15rem; color: var(--suave); font-size: .9rem; }
+.filtro-campo select option { background: var(--card); color: var(--texto); }
+.resumen-filtros { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: .8rem .15rem; color: var(--suave); font-size: .9rem; }
+.resumen-cuenta { display: inline-flex; align-items: center; gap: .35rem; }
+.resumen-cuenta .ico { width: 18px; height: 18px; vertical-align: 0; color: var(--primario); }
 
 /* Entrada de respuesta del juego de sonidos */
 .resp-input {
@@ -37,11 +50,18 @@
 
 .offline-save { margin: 1rem 0; padding: 1rem; }
 .offline-save-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.offline-save h2 { margin: 0; font-size: 1.05rem; }
+.offline-save h2 {
+  display: flex; align-items: center; gap: .4rem;
+  margin: 0; font-size: 1.05rem; font-family: var(--fuente-texto);
+}
+.offline-save h2 .ico { width: 20px; height: 20px; vertical-align: 0; color: var(--primario); }
 .offline-save p { margin: .25rem 0 0; color: var(--suave); font-size: .82rem; }
+.offline-nota { display: flex; align-items: flex-start; gap: .35rem; }
+.offline-nota .ico { width: 16px; height: 16px; margin-top: .12rem; color: var(--primario); }
 .offline-options { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .8rem 0; padding: .6rem; border: 1px solid var(--borde); border-radius: 9px; }
 .offline-options legend { padding: 0 .3rem; font-size: .85rem; font-weight: 700; }
 .offline-options label { display: inline-flex; align-items: center; gap: .35rem; font-size: .88rem; }
+.offline-options label:has(input:disabled) { opacity: .5; }
 .offline-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .offline-status { min-height: 1.15em; overflow-wrap: anywhere; }
 .offline-save [hidden] { display: none; }

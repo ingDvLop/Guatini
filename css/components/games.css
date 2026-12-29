@@ -9,11 +9,18 @@
   display: flex; flex-direction: column; align-items: center; gap: .5rem;
 }
 .juego-card:hover { transform: translateY(-3px); box-shadow: 0 8px 26px rgba(15, 40, 80, .16); }
-.juego-card img { width: 84px; height: 84px; object-fit: contain; transition: .25s; }
-.juego-card:hover img { transform: scale(1.1) rotate(-4deg); }
+.juego-ico {
+  width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center;
+  background: linear-gradient(135deg, rgba(15, 66, 129, .12), rgba(189, 21, 34, .1));
+  color: var(--primario); transition: .25s;
+}
+[data-tema="oscuro"] .juego-ico { background: linear-gradient(135deg, rgba(74, 143, 212, .2), rgba(224, 53, 69, .16)); }
+.juego-ico .juego-svg { width: 46px; height: 46px; vertical-align: 0; }
+.juego-card:hover .juego-ico { transform: scale(1.08) rotate(-4deg); }
 .juego-card .j-nombre { font-weight: 700; font-size: 1.05rem; }
 .juego-card .j-desc { font-size: .85rem; color: var(--suave); }
-.juego-card .j-best { font-size: .78rem; font-weight: 700; color: var(--acento); }
+.juego-card .j-best { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 700; color: var(--acento); }
+.juego-card .j-best .ico { width: 16px; height: 16px; vertical-align: 0; }
 
 .learning-setup {
   display: grid; grid-template-columns: minmax(180px, 1fr) repeat(2, minmax(130px, .7fr)) auto;
@@ -21,6 +28,13 @@
   padding: 1rem; border: 1px solid var(--borde); border-radius: var(--r);
   background: var(--card); box-shadow: var(--sombra);
 }
+.learning-cab { display: flex; align-items: flex-start; gap: .6rem; }
+.learning-ico {
+  width: 38px; height: 38px; border-radius: 11px; flex: 0 0 auto;
+  display: grid; place-items: center; background: rgba(15, 66, 129, .1); color: var(--primario);
+}
+[data-tema="oscuro"] .learning-ico { background: rgba(74, 143, 212, .18); }
+.learning-ico .ico { width: 22px; height: 22px; vertical-align: 0; }
 .learning-setup h2 { margin: 0 0 .25rem; font-size: 1.15rem; }
 .learning-setup p { margin: 0; color: var(--suave); font-size: .84rem; }
 .learning-setup label { display: grid; gap: .35rem; font-size: .82rem; font-weight: 700; }
@@ -34,10 +48,22 @@
 
 .juego-pantalla { max-width: 640px; margin: 0 auto; }
 .juego-cab { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-bottom: .6rem; flex-wrap: wrap; }
-.juego-cab .titulo { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.32rem; letter-spacing: -.01em; }
+.juego-cab-titulo { display: flex; align-items: flex-start; gap: .6rem; }
+.juego-cab-ico {
+  width: 40px; height: 40px; border-radius: 11px; flex: 0 0 auto;
+  display: grid; place-items: center; background: rgba(15, 66, 129, .1); color: var(--primario);
+}
+[data-tema="oscuro"] .juego-cab-ico { background: rgba(74, 143, 212, .18); }
+.juego-cab-ico .ico { width: 24px; height: 24px; vertical-align: 0; }
+.juego-cab .titulo { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.32rem; letter-spacing: -.01em; line-height: 1.15; }
 .juego-cab .sub { font-size: .82rem; color: var(--suave); }
 .juego-cab .marcador { display: flex; gap: .4rem; flex-wrap: wrap; }
-.pill { background: var(--primario); color: #fff; font-weight: 700; border-radius: 20px; padding: .3rem .8rem; font-size: .85rem; transition: .2s; font-variant-numeric: tabular-nums; }
+.pill {
+  display: inline-flex; align-items: center; gap: .3rem;
+  background: var(--primario); color: #fff; font-weight: 700; border-radius: 20px;
+  padding: .3rem .8rem; font-size: .85rem; transition: .2s; font-variant-numeric: tabular-nums;
+}
+.pill .ico { width: 16px; height: 16px; vertical-align: 0; }
 .pill.ok { background: var(--ok); }
 .pill.fuego { background: #e8770e; animation: popPill .3s ease; }
 .pill.info { background: var(--suave); }
@@ -51,7 +77,11 @@
 
 .juego-caja { background: var(--card); border: 1px solid var(--borde); border-radius: var(--r); box-shadow: var(--sombra); padding: 1.4rem; text-align: center; }
 .juego-caja .pregunta { font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; }
-.tecla { font-size: .72rem; color: var(--suave); margin-top: .8rem; }
+.tecla {
+  display: flex; align-items: center; justify-content: center; gap: .35rem; flex-wrap: wrap;
+  font-size: .72rem; color: var(--suave); margin-top: .8rem;
+}
+.tecla .ico { width: 15px; height: 15px; vertical-align: 0; color: var(--acento); }
 .tecla kbd {
   background: var(--borde); border-radius: 5px; padding: .05rem .38rem;
   font-family: inherit; font-weight: 700; font-size: .78rem; color: var(--texto);
@@ -72,6 +102,7 @@
 @keyframes shake { 20%, 60% { transform: translateX(-5px); } 40%, 80% { transform: translateX(5px); } }
 
 .feedback { margin-top: 1rem; padding: .7rem 1rem; border-radius: 10px; font-weight: 600; display: none; }
+.feedback > .ico { width: 18px; height: 18px; vertical-align: -.32em; }
 .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); animation: aparece .3s ease both; }
 .feedback.mal { display: block; background: var(--mal-bg); color: var(--mal); animation: aparece .3s ease both; }
 
@@ -99,11 +130,24 @@
 
 .final-caja { text-align: center; padding: 2rem 1rem; }
 .final-caja .puntazo { font-family: var(--fuente-titulos); font-size: 3rem; font-weight: 800; color: var(--primario); animation: popOpt .5s ease; font-variant-numeric: tabular-nums; }
-.final-caja .record { color: var(--acento); font-weight: 700; }
-.medalla { font-size: 3.4rem; }
+.final-caja .record { display: inline-flex; align-items: center; gap: .3rem; color: var(--acento); font-weight: 700; }
+.final-caja .record .ico { width: 18px; height: 18px; vertical-align: 0; }
+.medalla {
+  width: 88px; height: 88px; border-radius: 50%; margin: 0 auto .5rem;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--bg); border: 2px solid var(--borde); color: var(--suave);
+}
+.medalla .ico { width: 50px; height: 50px; vertical-align: 0; }
+.medalla.oro { color: #c99700; background: rgba(232, 163, 61, .16); border-color: rgba(232, 163, 61, .5); }
+.medalla.plata { color: #6f7c8a; background: rgba(154, 160, 166, .18); border-color: rgba(154, 160, 166, .5); }
+.medalla.bronce { color: #a8622d; background: rgba(184, 115, 51, .16); border-color: rgba(184, 115, 51, .45); }
+.medalla.nada { color: var(--suave); }
+[data-tema="oscuro"] .medalla.oro { color: #f0b95a; }
+[data-tema="oscuro"] .medalla.plata { color: #b4bfcc; }
+[data-tema="oscuro"] .medalla.bronce { color: #d18d59; }
 
 @media (max-width: 760px) {
   .learning-setup { grid-template-columns: 1fr 1fr; }
-  .learning-setup > div:first-child { grid-column: 1 / -1; }
+  .learning-cab { grid-column: 1 / -1; }
   .learning-setup > button { grid-column: 1 / -1; }
 }

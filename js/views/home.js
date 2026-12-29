@@ -1,23 +1,24 @@
 /* ============================================================
    Vista: inicio (portada) y catálogo de aves con filtros.
    Misma vista para las rutas #/ (con portada) y #/aves (sin ella).
+   Los filtros usan claves canónicas y se traducen con esp.filtros().
    ============================================================ */
 (function (G) {
   "use strict";
 
   const { $, $$, esc, app } = G.core.dom;
   const { getSesion, removeSesion } = G.core.storage;
+  const { icono: ico } = G.core.icons;
   const esp = G.domain.especies;
   const { cardAve } = G.components;
   const toast = G.components.toast;
-
-  const CATEGORIAS = ["Conservación", "Habitat", "Dieta", "Endemismo", "Actividad", "Abundancia"];
 
   function vistaHome(hero) {
     G.core.state.vista = "inicio";
 
     const total = esp.todas().length;
     const ti = G.core.i18n.t;
+    const categorias = esp.filtros().categorias || {};
 
     app().innerHTML = `
       ${hero ? `
@@ -32,19 +33,27 @@
             <span class="stat"><b>${esp.totalFotos()}</b> ${esc(ti("photos"))}</span>
             <span class="stat"><b>${esp.totalSonidos()}</b> ${esc(ti("sounds"))}</span>
           </div>
-          <a class="btn" href="#/juegos">🎮 ${esc(ti("playLearn"))}</a>
-          <a class="btn sec" href="#/mapa">🗺 ${esc(ti("viewMap"))}</a>
+          <div class="hero-acciones">
+            <a class="btn" href="#/juegos">${ico("juegos")}<span>${esc(ti("playLearn"))}</span></a>
+            <a class="btn sec" href="#/mapa">${ico("mapa")}<span>${esc(ti("viewMap"))}</span></a>
+          </div>
         </div>
       </section>` : `
       <h1>${esc(ti("homeTitle"))}</h1>`}
 
       <div class="toolbar">
-        <input type="search" id="buscar" maxlength="80" placeholder="${esc(ti("searchBirds"))}">
-        ${CATEGORIAS.map(cat => `
-          <select data-filtro="${cat}">
-            <option value="">${esc(cat)}: ${esc(ti("all"))}</option>
-            ${esp.filtros()[cat].map(o => `<option value="${esc(o.nombre)}">${esc(o.nombre)}</option>`).join("")}
-          </select>`).join("")}
+        <label class="filtro-campo filtro-buscar">
+          <span class="filtro-ico" aria-hidden="true">${ico("buscar")}</span>
+          <input type="search" id="buscar" maxlength="80" placeholder="${esc(ti("searchBirds"))}" aria-label="${esc(ti("searchBirds"))}">
+        </label>
+        ${esp.CATEGORIAS_FILTRO.map(cat => `
+          <label class="filtro-campo">
+            <span class="filtro-ico" aria-hidden="true" title="${esc(categorias[cat] || cat)}">${ico(cat)}</span>
+            <select data-filtro="${esc(cat)}" aria-label="${esc(categorias[cat] || cat)}">
+              <option value="">${esc(categorias[cat] || cat)}: ${esc(ti("all"))}</option>
+              ${esp.opciones(cat).map(o => `<option value="${esc(o.clave)}">${esc(o.nombre)}</option>`).join("")}
+            </select>
+          </label>`).join("")}
       </div>
       <div class="resumen-filtros" id="resumen"></div>
       <div class="grid-aves" id="grid"></div>`;
@@ -61,8 +70,11 @@
 
       grid.innerHTML = lista.length
         ? lista.map(cardAve).join("")
-        : `<div class="empty">🕊 ${esc(ti("noBirds"))}<br>
-           <button class="btn prim" id="btn-limpiar">${esc(ti("clearFilters"))}</button></div>`;
+        : `<div class="empty">
+             <span class="empty-ico" aria-hidden="true">${ico("sin-resultados")}</span>
+             <p>${esc(ti("noBirds"))}</p>
+             <button class="btn prim" id="btn-limpiar">${ico("limpiar-filtros")}<span>${esc(ti("clearFilters"))}</span></button>
+           </div>`;
 
       const limpiar = () => {
         input.value = "";
@@ -72,8 +84,8 @@
       $("#btn-limpiar")?.addEventListener("click", () => { limpiar(); input.focus(); });
 
       const activos = (input.value ? 1 : 0) + selects.filter(s => s.value).length;
-      resumen.innerHTML = `${lista.length} de ${total} ${esc(ti("species"))}
-        ${activos ? `<button class="btn-mini" id="btn-clear">✕ ${esc(ti("removeFilters"))}</button>` : ""}`;
+      resumen.innerHTML = `<span class="resumen-cuenta">${ico("aves")}<span>${esc(ti("showingCount", { n: lista.length, total }))}</span></span>
+        ${activos ? `<button class="btn-mini" id="btn-clear">${ico("limpiar-filtros")}<span>${esc(ti("removeFilters"))}</span></button>` : ""}`;
       $("#btn-clear")?.addEventListener("click", () => {
         limpiar();
         toast(ti("filtersCleared"));

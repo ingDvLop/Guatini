@@ -5,20 +5,21 @@
   "use strict";
 
   const { app, esc } = G.core.dom;
+  const { icono } = G.core.icons;
 
   function vistaNoEncontrada() {
     G.core.state.vista = "404";
     const ti = G.core.i18n.t;
-    document.title = "Guatiní — Página no encontrada";
+    document.title = `Guatiní — ${ti("pageNotFound")}`;
 
     app().innerHTML = `
-      <div class="panel" style="max-width:640px;margin:2rem auto;text-align:center">
-        <div style="font-size:2.6rem;line-height:1" aria-hidden="true">🧭</div>
-        <h1 style="margin-top:.6rem">${esc(ti("pageNotFound"))}</h1>
+      <div class="panel panel-404">
+        <div class="icono-404" aria-hidden="true">${icono("brujula")}</div>
+        <h1>${esc(ti("pageNotFound"))}</h1>
         <p>${esc(ti("pageNotFoundText"))}</p>
-        <p>
-          <a class="btn prim" href="#/">${esc(ti("backHome"))}</a>
-          <a class="btn sec" href="#/aves">${esc(ti("allBirdsLink"))}</a>
+        <p class="acciones-404">
+          <a class="btn prim" href="#/">${icono("atras")}<span>${esc(ti("backHome"))}</span></a>
+          <a class="btn sec" href="#/aves">${icono("aves")}<span>${esc(ti("allBirdsLink"))}</span></a>
         </p>
         <p class="creditos">${esc(ti("oldLinkHint"))}</p>
       </div>`;

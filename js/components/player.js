@@ -2,27 +2,40 @@
    Componente: reproductor de audio propio.
    html() genera el marcado; init() engancha los clics de forma
    delegada (sirve para cualquier reproductor de la página).
+   Acepta rutas locales y URLs externas (https://…).
    ============================================================ */
 (function (G) {
   "use strict";
 
   const { $, esc } = G.core.dom;
   const { asset, fmtTime } = G.core.utils;
+  const { icono } = G.core.icons;
   const toast = G.components.toast;
 
   let audioAbierto = null; // { audio, player }
 
   function html(src, atributos = "") {
+    const t = G.core.i18n.t;
+    const etiqueta = esc(t("playAudio"));
     return `<div class="player" data-src="${esc(asset(src))}" ${atributos}>
-      <button class="p-btn" aria-label="Reproducir">▶</button>
+      <button type="button" class="p-btn" aria-label="${etiqueta}" title="${etiqueta}">${icono("reproducir")}</button>
       <div class="p-bar" aria-hidden="true"><div class="p-fill"></div></div>
       <span class="p-time">0:00</span>
     </div>`;
   }
 
+  function pintarBoton(btn, reproduciendo) {
+    if (!btn) return;
+    const t = G.core.i18n.t;
+    const etiqueta = t(reproduciendo ? "pauseAudio" : "playAudio");
+    btn.innerHTML = icono(reproduciendo ? "pausa" : "reproducir");
+    btn.setAttribute("aria-label", etiqueta);
+    btn.title = etiqueta;
+  }
+
   function resetUI(player) {
     player.classList.remove("sonando");
-    $(".p-btn", player).textContent = "▶";
+    pintarBoton($(".p-btn", player), false);
     $(".p-fill", player).style.width = "0";
     $(".p-time", player).textContent = "0:00";
   }
@@ -52,7 +65,8 @@
         audioAbierto = null;
       });
       audio.addEventListener("error", () => {
-        toast("⚠️ No se pudo cargar el audio", "mal");
+        toast(G.core.i18n.t("audioError"), "mal");
+        resetUI(player);
         audioAbierto = null;
       });
 
@@ -66,12 +80,13 @@
     }
 
     if (audioAbierto.audio.paused) {
-      audioAbierto.audio.play();
+      const reproduccion = audioAbierto.audio.play();
+      if (reproduccion && reproduccion.catch) reproduccion.catch(() => {});
       player.classList.add("sonando");
-      btn.textContent = "⏸";
+      pintarBoton(btn, true);
     } else {
       audioAbierto.audio.pause();
-      btn.textContent = "▶";
+      pintarBoton(btn, false);
       player.classList.remove("sonando");
     }
   }

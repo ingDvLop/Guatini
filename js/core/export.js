@@ -3,7 +3,9 @@
   "use strict";
 
   function descargar(nombre, contenido, tipo) {
-    const blob = new Blob([contenido], { type: tipo });
+    const blob = contenido instanceof Blob
+      ? contenido
+      : new Blob([contenido], { type: tipo || "application/octet-stream" });
     const url = URL.createObjectURL(blob);
     const enlace = document.createElement("a");
     enlace.href = url;
@@ -36,5 +38,5 @@
     descargar("guatini-resultados.csv", contenido, "text/csv;charset=utf-8");
   }
 
-  G.core.exportar = { historial, exportarJson, exportarCsv };
+  G.core.exportar = { descargar, historial, exportarJson, exportarCsv };
 })(window.Guatini);

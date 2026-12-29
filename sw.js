@@ -1,7 +1,7 @@
-const CACHE = "guatini-shell-v7";
-const RUNTIME_CACHE = "guatini-runtime-v7";
+const CACHE = "guatini-shell-v17";
+const RUNTIME_CACHE = "guatini-runtime-v17";
 const SPECIES_CACHE_PREFIX = "guatini-species-";
-const MAX_RUNTIME_IMAGES = 60;
+const MAX_RUNTIME_IMAGES = 160;
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,12 +10,9 @@ const APP_SHELL = [
   "./icon/app-512.png",
   "./ads/guatini_logo.png",
   "./map/cu.svg",
-  "./games/cient.png",
-  "./games/letras.png",
-  "./games/select.png",
-  "./games/sonido.png",
   "./css/base/reset.css",
   "./css/base/tokens.css",
+  "./css/base/iconos.css",
   "./css/base/tipografia.css",
   "./css/base/movimiento.css",
   "./css/layout/shell.css",
@@ -25,15 +22,20 @@ const APP_SHELL = [
   "./css/components/forms.css",
   "./css/components/player.css",
   "./css/components/mapa.css",
+  "./vendor/maplibre/maplibre-gl.css",
   "./css/components/media.css",
   "./css/components/games.css",
   "./css/components/feedback.css",
   "./css/views/especie.css",
   "./css/views/taxonomia.css",
+  "./css/views/editor.css",
   "./js/core/theme-boot.js",
   "./js/data/guatini.data.js",
+  "./js/data/mapa.geo.js",
+  "./vendor/maplibre/maplibre-gl.js",
   "./js/core/namespace.js",
   "./js/core/dom.js",
+  "./js/core/icons.js",
   "./js/core/utils.js",
   "./js/core/storage.js",
   "./js/core/export.js",
@@ -44,11 +46,13 @@ const APP_SHELL = [
   "./js/core/router.js",
   "./js/domain/especies.js",
   "./js/domain/geografia.js",
+  "./js/domain/editor.js",
   "./js/components/toast.js",
   "./js/components/confetti.js",
   "./js/components/player.js",
   "./js/components/chips.js",
   "./js/components/cards.js",
+  "./js/components/creditos.js",
   "./js/components/mapa.js",
   "./js/components/lightbox.js",
   "./js/components/imagenes.js",
@@ -58,6 +62,7 @@ const APP_SHELL = [
   "./js/views/taxonomia.js",
   "./js/views/mapa.js",
   "./js/views/juegos.js",
+  "./js/views/editor.js",
   "./js/views/noencontrada.js",
   "./js/games/preguntas.js",
   "./js/games/letras.js",
@@ -237,6 +242,13 @@ async function buscarEnPaquetes(url) {
   return null;
 }
 
+/** ¿La ruta es un archivo de ficha de especie (js/data/especies/<slug>.<idioma>.js)? */
+function esDatosDeEspecie(pathname) {
+  const prefijo = new URL("./", self.registration.scope).pathname;
+  const relativa = pathname.startsWith(prefijo) ? pathname.slice(prefijo.length) : "";
+  return /^js\/data\/especies\/[a-z0-9-]+\.(?:es|en|pt)\.js$/i.test(relativa);
+}
+
 async function responderRango(respuesta, rango) {
   const contenido = await respuesta.blob();
   const total = contenido.size;
@@ -281,6 +293,7 @@ self.addEventListener("fetch", event => {
     }
 
     const esMedia = /\.(?:mp3|mp4|webm|ogg|wav|m4a)$/i.test(url.pathname);
+    const esDatos = esDatosDeEspecie(url.pathname);
     const cached = await shell.match(event.request) ||
       cachedSpecies ||
       (esMedia ? null : await (await caches.open(RUNTIME_CACHE)).match(event.request));
@@ -288,7 +301,8 @@ self.addEventListener("fetch", event => {
 
     try {
       const response = await fetch(event.request);
-      if (!esMedia && response.ok && response.type === "basic" && /^image\//.test(response.headers.get("content-type") || "")) {
+      const tipo = response.headers.get("content-type") || "";
+      if (!esMedia && response.ok && response.type === "basic" && (/^image\//.test(tipo) || (esDatos && /javascript/i.test(tipo)))) {
         try {
           const runtime = await caches.open(RUNTIME_CACHE);
           await runtime.put(event.request, response.clone());

@@ -1,5 +1,6 @@
 /* ============================================================
-   Tarjetas: rejilla de especies, etiquetas y chips de atributos.
+   Tarjetas: rejilla de especies, etiquetas, chips de atributos
+   y panel de características (tarjetas por categoría).
    ============================================================ */
 .grid-aves { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); margin-top: .5rem; }
 .card-ave {
@@ -13,7 +14,14 @@
   background: linear-gradient(100deg, var(--borde) 40%, var(--brillo) 50%, var(--borde) 60%);
   background-size: 200% 100%; animation: brillo 1.1s linear infinite;
 }
-.card-ave .foto:has(img.ok) { animation: none; background: var(--borde); }
+.card-ave .foto:has(img.ok),
+.card-ave .foto:has(img.rota) { animation: none; background: var(--borde); }
+.card-ave .foto.sin-foto {
+  animation: none; background: var(--bg); color: var(--suave);
+  display: grid; place-items: center;
+}
+.sin-foto-ico { display: grid; place-items: center; opacity: .55; }
+.sin-foto-ico .ico { width: 46px; height: 46px; vertical-align: 0; }
 @keyframes brillo { to { background-position: -200% 0; } }
 .card-ave .foto img { width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .4s, transform .35s; }
 .card-ave .foto img.ok { opacity: 1; }
@@ -21,14 +29,23 @@
 .card-ave .estado {
   position: absolute; top: .5rem; left: .5rem; z-index: 2;
   font-size: .68rem; font-weight: 700; color: #fff; padding: .18rem .5rem;
-  border-radius: 20px; text-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  border-radius: 20px; text-shadow: 0 1px 2px rgba(0, 0, 0, .25);
 }
 .card-ave .info { padding: .75rem .9rem 1rem; }
 .card-ave .nombre { font-family: var(--fuente-titulos); font-weight: 700; font-size: 1.06rem; letter-spacing: -.01em; }
 .card-ave .cient { font-size: .85rem; color: var(--suave); font-style: italic; }
 .mini-chips { display: flex; gap: .3rem; margin-top: .45rem; flex-wrap: wrap; }
-.mini-chip { font-size: .7rem; background: rgba(128, 140, 160, .16); color: var(--texto); padding: .12rem .45rem; border-radius: 12px; }
+.mini-chip {
+  display: inline-flex; align-items: center; gap: .25rem;
+  font-size: .7rem; background: rgba(128, 140, 160, .16); color: var(--texto);
+  padding: .12rem .45rem; border-radius: 12px; line-height: 1.5;
+}
+.mini-chip .ico { width: 14px; height: 14px; vertical-align: 0; }
+.mini-chip-ico { padding: .16rem .28rem; }
 .empty { padding: 2.5rem 1rem; text-align: center; color: var(--suave); grid-column: 1/-1; font-size: 1.05rem; }
+.empty-ico { display: flex; justify-content: center; margin-bottom: .45rem; color: var(--suave); }
+.empty-ico .ico { width: 44px; height: 44px; }
+.empty p { margin: 0 0 .3rem; }
 .empty .btn { margin-top: .8rem; }
 
 /* Chips de atributos (ficha de especie) */
@@ -36,9 +53,54 @@
 .chip {
   display: inline-flex; align-items: center; gap: .45rem;
   background: var(--card); border: 1px solid var(--borde); border-radius: 24px;
-  padding: .3rem .75rem .3rem .35rem; font-size: .85rem; font-weight: 600; transition: .15s;
+  padding: .3rem .75rem .3rem .5rem; font-size: .85rem; font-weight: 600; transition: .15s;
+  line-height: 1.35;
 }
+.chip .ico { width: 20px; height: 20px; vertical-align: 0; }
 .chip:hover { border-color: var(--primario); transform: translateY(-1px); }
-.chip img { width: 26px; height: 26px; border-radius: 50%; object-fit: cover; background: var(--borde); }
-.chip.estado-chip { color: #fff; border: none; text-shadow: 0 1px 2px rgba(0, 0, 0, .35); }
-.chip.estado-chip img { display: none; }
+.chip.estado-chip {
+  background: var(--estado-fondo, var(--primario));
+  color: var(--estado-texto, #fff);
+  border-color: transparent;
+}
+.chip.estado-chip:hover { border-color: rgba(255, 255, 255, .55); }
+
+/* Panel «Características»: una tarjeta por categoría */
+.rasgos-cab { margin-bottom: .9rem; }
+.rasgos-titulo {
+  display: flex; align-items: center; gap: .45rem;
+  font-family: var(--fuente-texto); font-size: .76rem; font-weight: 700;
+  letter-spacing: .13em; text-transform: uppercase; color: var(--primario);
+  margin: 0 0 .3rem;
+}
+.rasgos-titulo .ico { width: 18px; height: 18px; vertical-align: 0; }
+.rasgos-ayuda {
+  display: flex; align-items: flex-start; gap: .35rem;
+  margin: 0; font-size: .8rem; color: var(--suave); line-height: 1.4;
+}
+.rasgos-ayuda .ico { width: 16px; height: 16px; margin-top: .1rem; color: var(--primario); }
+.rasgos-grid {
+  display: grid; gap: .65rem;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+}
+.rasgo-cat {
+  display: flex; flex-direction: column; gap: .5rem;
+  background: var(--bg); border: 1px solid var(--borde); border-radius: 12px;
+  padding: .6rem .7rem .7rem;
+}
+.rasgo-cat-cab { display: flex; align-items: center; gap: .45rem; }
+.rasgo-cat-ico {
+  width: 30px; height: 30px; border-radius: 9px; flex: 0 0 auto;
+  display: grid; place-items: center;
+  background: rgba(15, 66, 129, .1); color: var(--primario);
+}
+[data-tema="oscuro"] .rasgo-cat-ico { background: rgba(74, 143, 212, .18); }
+.rasgo-cat-ico .ico { width: 18px; height: 18px; vertical-align: 0; }
+.rasgo-cat-nombre {
+  font-size: .72rem; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: var(--suave); line-height: 1.25;
+}
+.rasgos-chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+.rasgos-chips .chip { font-size: .82rem; padding: .22rem .6rem .22rem .42rem; background: var(--card); }
+.rasgos-chips .chip .ico { width: 17px; height: 17px; }
+.rasgo-cat .chip.estado-chip { background: var(--estado-fondo); color: var(--estado-texto); }

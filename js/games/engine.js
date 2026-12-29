@@ -7,6 +7,7 @@
 
   const { $, $$, esc, app } = G.core.dom;
   const { bestScore, saveBestScore } = G.core.storage;
+  const { icono: ico } = G.core.icons;
   const esp = G.domain.especies;
   const { toast, confetti } = G.components;
 
@@ -18,28 +19,31 @@
   function mostrarPartida() {
     const ti = G.core.i18n.t;
     const titulo = juego.aprendizaje ? ti("learningMode") : juego.def.nombre;
+    const iconoJuego = juego.aprendizaje ? "aprendizaje" : juego.def.icono;
     const subtitulo = juego.aprendizaje
       ? `${ti("learningTopic" + juego.aprendizaje.tema)} · ${ti("learningDifficulty" + juego.aprendizaje.dificultad)}`
       : juego.def.descripcion;
     app().innerHTML = `
-      <a class="volver" href="#/juegos">← ${esc(ti("gamesBack"))}</a>
+      <a class="volver" href="#/juegos">${ico("atras")}<span>${esc(ti("gamesBack"))}</span></a>
       <div class="juego-pantalla">
         <div class="juego-cab">
-          <div>
-            <div class="titulo">${esc(titulo)}</div>
-            <div class="sub">${esc(subtitulo)}</div>
+          <div class="juego-cab-titulo">
+            <span class="juego-cab-ico" aria-hidden="true">${ico(iconoJuego)}</span>
+            <div>
+              <div class="titulo">${esc(titulo)}</div>
+              <div class="sub">${esc(subtitulo)}</div>
+            </div>
           </div>
           <div class="marcador" id="marcador"></div>
         </div>
         <div class="juego-progreso" id="progreso"></div>
         <div class="juego-caja" id="caja"></div>
-        <p class="tecla">💡 ${esc(ti("shortcuts"))}: <kbd>1</kbd>–<kbd>4</kbd> ${esc(ti("answer"))} · <kbd>Enter</kbd> ${esc(ti("next"))}</p>
+        <p class="tecla">${ico("idea")}<span>${esc(ti("shortcuts"))}: <kbd>1</kbd>–<kbd>4</kbd> ${esc(ti("answer"))} · <kbd>Enter</kbd> ${esc(ti("next"))}</span></p>
       </div>`;
     pregunta();
   }
 
   function iniciar(n) {
-    const ti = G.core.i18n.t;
     juego.n = Number(n);
     juego.def = esp.meta().juegos.find(j => j.n === juego.n);
     juego.aprendizaje = null;
@@ -72,11 +76,11 @@
     const s = juego.sesion;
     const ti = G.core.i18n.t;
     $("#marcador").innerHTML = `
-      <span class="pill info">${esc(ti("question"))} ${Math.min(s.i + 1, s.total)}/${s.total}</span>
-      <span class="pill">${s.score} ${esc(ti("points"))}</span>
-      <span class="pill ok">✓ ${s.aciertos}</span>
-      ${juego.aprendizaje ? `<span class="pill">${esc(ti("learningHintsUsed"))}: ${s.pistas}</span>` : ""}
-      ${s.racha >= 2 ? `<span class="pill fuego">🔥 x${s.racha}</span>` : ""}`;
+      <span class="pill info">${ico("aprendizaje")}<span>${esc(ti("question"))} ${Math.min(s.i + 1, s.total)}/${s.total}</span></span>
+      <span class="pill">${ico("medalla")}<span>${s.score} ${esc(ti("points"))}</span></span>
+      <span class="pill ok">${ico("check")}<span>${s.aciertos}</span></span>
+      ${juego.aprendizaje ? `<span class="pill">${ico("idea")}<span>${esc(ti("learningHintsUsed"))}: ${s.pistas}</span></span>` : ""}
+      ${s.racha >= 2 ? `<span class="pill fuego">${ico("racha")}<span>x${s.racha}</span></span>` : ""}`;
   }
 
   function pintarProgreso() {
@@ -101,11 +105,11 @@
     const caja = $("#caja");
     caja.innerHTML = `<div class="pregunta-caja">${q.html}</div>
       ${juego.aprendizaje ? `<div class="learning-tools">
-        <button type="button" class="btn-mini" id="btn-learning-hint">💡 ${esc(ti("learningShowHint"))}</button>
+        <button type="button" class="btn-mini" id="btn-learning-hint">${ico("idea")}<span>${esc(ti("learningShowHint"))}</span></button>
         <p id="learning-hint" class="learning-hint" role="status" aria-live="polite" hidden></p>
       </div>` : ""}
       <div class="feedback" role="status" aria-live="polite"></div>
-      <div class="acciones-juego"><button class="btn btn-siguiente" style="display:none">Siguiente →</button></div>`;
+      <div class="acciones-juego"><button class="btn btn-siguiente" style="display:none">${esc(ti("nextButton"))} ${ico("adelante")}</button></div>`;
     const contenedorQ = $(".pregunta-caja", caja);
 
     let respondido = false;
@@ -122,13 +126,15 @@
         puntosObtenidos = Math.max(0, puntos - (pistaUsada ? 2 : 0));
         s.score += puntosObtenidos;
         s.marcas.push(true);
-        if (s.racha >= 3) toast(`🔥 ¡Racha de ${s.racha}!`, "ok");
+        if (s.racha >= 3) toast(ti("streakToast", { n: s.racha }), "ok");
       } else {
         s.racha = 0;
         s.marcas.push(false);
       }
-      s.i++;
+      // El marcador se repinta antes de avanzar el índice para seguir
+      // mostrando el número de la pregunta que se acaba de responder.
       pintarMarcador();
+      s.i++;
       pintarProgreso();
 
       // Marca la opción correcta y la fallada (solo juegos de selección)
@@ -141,15 +147,15 @@
       const fb = $(".feedback", caja);
       fb.className = "feedback " + (ok ? "ok" : "mal");
       fb.innerHTML = (ok
-        ? `${ti("correct")}! +${puntosObtenidos} ${ti("points")}`
-        : `${ti("answerWas")}: <b>${esc(q.correcta.nombre)}${q.correcta.cientifico ? ` <i>(${esc(q.correcta.cientifico)})</i>` : ""}</b>`
+        ? `${ico("check")} <span>${esc(ti("correct"))}! +${puntosObtenidos} ${esc(ti("points"))}</span>`
+        : `${ico("error")} <span>${esc(ti("answerWas"))}: <b>${esc(q.correcta.nombre)}${q.correcta.cientifico ? ` <i>(${esc(q.correcta.cientifico)})</i>` : ""}</b></span>`
       ) + extra + (juego.aprendizaje
         ? `<p class="learning-explanation"><b>${esc(ti("learningExplanation"))}:</b> ${esc(q.explicacion)}</p>`
         : "");
 
       const btn = $(".btn-siguiente", caja);
-      if (btn) btn.textContent = ti("nextButton") + " →";
-      if (btn) btn.style.display = "inline-block";
+      if (btn) btn.innerHTML = `${esc(ti("nextButton"))} ${ico("adelante")}`;
+      if (btn) btn.style.display = "inline-flex";
       const pista = $("#btn-learning-hint", caja);
       if (pista) pista.disabled = true;
     };
@@ -173,6 +179,14 @@
 
   /* ---------- Pantalla final ---------- */
 
+  function medallaFinal(score) {
+    if (score >= 90) return `<span class="medalla oro">${ico("medalla")}</span>`;
+    if (score >= 70) return `<span class="medalla oro">${ico("trofeo")}</span>`;
+    if (score >= 50) return `<span class="medalla plata">${ico("trofeo")}</span>`;
+    if (score >= 30) return `<span class="medalla bronce">${ico("trofeo")}</span>`;
+    return `<span class="medalla nada">${ico("ave")}</span>`;
+  }
+
   function final() {
     const ti = G.core.i18n.t;
     const s = juego.sesion;
@@ -188,25 +202,23 @@
       record
     });
 
-    if (record) toast("🏅 " + ti("newRecord") + "!", "ok");
+    if (record) toast(ti("newRecord") + "!", "ok");
     if (s.score >= 60) confetti();
-
-    const medalla = s.score >= 90 ? "🏆" : s.score >= 70 ? "🥇" : s.score >= 50 ? "🥈" : s.score >= 30 ? "🥉" : "🐦";
 
     $("#marcador").innerHTML = "";
     $("#progreso").innerHTML = "";
     $("#caja").innerHTML = `
       <div class="final-caja">
-        <div class="medalla">${medalla}</div>
+        ${medallaFinal(s.score)}
         <div class="puntazo">${s.score} ${esc(ti("points"))}</div>
-        <p>${s.aciertos} de ${s.total} ${esc(ti("correctOf"))} — <b>${esc(nombreJuego)}</b></p>
+        <p>${esc(ti("correctOfFormat", { ok: s.aciertos, total: s.total }))} — <b>${esc(nombreJuego)}</b></p>
         ${juego.aprendizaje ? `<p>${esc(ti("learningHintsUsed"))}: <b>${s.pistas}</b></p>
           <p>${esc(ti("learningReviewHint"))}</p>` : record
-            ? `<p class="record">${esc(ti("newRecord"))}!</p>`
+            ? `<p class="record">${ico("trofeo")}<span>${esc(ti("newRecord"))}!</span></p>`
             : `<p>${esc(ti("recordLabel"))}: <b>${bestScore(juego.n)} ${esc(ti("points"))}</b></p>`}
         <div class="acciones-juego">
-          <button class="btn" id="btn-repetir">${esc(ti("playAgain"))}</button>
-          <a class="btn prim" href="#/juegos">${esc(ti("chooseAnother"))}</a>
+          <button class="btn" id="btn-repetir">${ico("reproducir")}<span>${esc(ti("playAgain"))}</span></button>
+          <a class="btn prim" href="#/juegos">${ico("juegos")}<span>${esc(ti("chooseAnother"))}</span></a>
           <button class="btn sec" id="btn-export-json">${esc(ti("exportJson"))}</button>
           <button class="btn sec" id="btn-export-csv">${esc(ti("exportCsv"))}</button>
         </div>
